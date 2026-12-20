@@ -25,10 +25,22 @@ Rules: clear space ≥ height of the monogram's crossbar zone (≈ 0.5× mark he
 
 ## Typography
 - Primary: **Montserrat** (Latin: en, fr). Weights: 400, 500, 600, 700 (limit to reduce payload).
-- Arabic: Montserrat has NO Arabic glyphs. Pair with an Arabic font of similar geometric feel. **Proposed (to confirm in Phase 1): IBM Plex Sans Arabic**; alternatives: Noto Kufi Arabic, Cairo. Apply per `lang`/`dir` via CSS variable `--font-sans`.
-- Self-host font subsets (`font-display: swap`) to avoid third-party requests and layout shift.
+- Arabic: Montserrat has NO Arabic glyphs. **DECIDED (Phase 1): IBM Plex Sans Arabic** for Arabic; Montserrat for French/English. Applied via `html:lang(ar) { --font-sans: var(--font-arabic) }` (Montserrat remains in the Arabic fallback stack). Wordmark always uses Montserrat.
+- Self-hosted via `@fontsource` packages (bundled by Vite, `font-display: swap`). Subsets: Montserrat `latin` 400/500/600/700; IBM Plex Sans Arabic `arabic` 400/500/600/700. Browsers only download the files actually used.
 - Scale (rem, modular ~1.25): 0.875 · 1 · 1.125 · 1.25 · 1.5 · 2 · 2.5 · 3.5. Body line-height 1.6 (Arabic 1.8); headings 1.15–1.25. No letter-spacing on Arabic.
 - Spacing: 4px base grid (4, 8, 12, 16, 24, 32, 48, 64, 96, 128).
+
+## Derived Tokens (implemented in `src/styles/tokens.css`)
+| Token | Hex | Use |
+|---|---|---|
+| `--color-blue-hover` | #1D4ED8 | Hover of primary blue |
+| `--color-text-muted` | #475569 | Secondary text on light backgrounds (≈7.5:1 on white) |
+| `--color-border` | #E2E8F0 | Hairline borders on light |
+| `--color-surface` | #F8FAFC | Subtle hover/surface on light |
+New derived tokens must be added here before use.
+
+## Tagline Translations (OWNER REVIEW NEEDED)
+EN: Design. Build. Elevate. · FR (proposed): Concevoir. Construire. Élever. · AR (proposed): صمّم. ابنِ. ارتقِ. The brand name stays in Latin script in all languages.
 
 ## Visual Principles
 Strong hierarchy · generous whitespace · flat geometry · consistent spacing · real project imagery as the visual hero · subtle purposeful motion (fade/translate ≤ 300ms) · respect `prefers-reduced-motion`.

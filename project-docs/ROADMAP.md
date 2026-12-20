@@ -8,12 +8,13 @@ P0 → P1 → P2 → (P3, P5 after P1; P4 needs P2+P3) → P6 needs P2 → P7 ne
 ## Phase 0 — Documentation (this phase)
 Scope: project-docs/ only. Done when six docs exist, consistent, reviewed by owner. No code/deps/migrations.
 
-## Phase 1 — Foundation
+## Phase 1 — Foundation — STATUS: COMPLETE (2026-12-20)
+Implements the foundation ONLY. Supabase database/storage/RLS = Phase 2. Contact form = Phase 5. Prerendering/SEO rendering strategy stays deferred to Phase 9. See HANDOFF.md for actual results.
 Depends: P0. Scope: Vite+React+TS scaffold, lint/format, routing with `/:lang`, i18n infrastructure (ar default), RTL/LTR switching, design tokens (colors, fonts incl. Arabic font choice, spacing), layout shell (header, nav, footer, language switcher), base UI primitives, placeholder pages, Netlify SPA config files (`_redirects`), `.env.example`.
 Acceptance: `npm run build` + lint + typecheck pass (executed); `/` → `/ar` RTL; fr/en LTR; switcher preserves route; reduced-motion respected; no hardcoded user-facing strings.
 
 ## Phase 2 — Supabase Schema & Security
-Depends: P1. Scope: SQL migrations (tables, constraints, indexes), RLS policies, `is_admin()`, storage bucket + policies, seed for categories/services structure (no fake projects/clients), TS types, typed API layer, `docs` for owner setup steps.
+Depends: P1. Scope: SQL migrations (tables, constraints, indexes incl. `inquiries` + `client_publishable DEFAULT false`), RLS policies (anon insert-only on `inquiries`), public view hiding private client info, `is_admin()`, TWO storage buckets (public = published assets only; private = drafts/unpublished) + policies, seed for categories/services structure (no fake projects/clients), TS types, typed API layer, `docs` for owner setup steps.
 Acceptance: RLS verified with anon vs admin test queries (documented, executed); draft projects invisible to anon; anon cannot write; no service key in repo.
 
 ## Phase 3 — Public Pages (static/service content)
@@ -25,7 +26,7 @@ Depends: P2, P3. Scope: list, category filter, details page, image gallery, lazy
 Acceptance: only published shown; unknown slug → 404 page; filter works in all languages; no fabricated content.
 
 ## Phase 5 — Contact & Conversion
-Depends: P1 (P2 for settings). Scope: contact form (validation, honeypot, states), WhatsApp + email CTAs from settings, service inquiry pathway (service preselect), CTAs site-wide. Resolve form-storage decision.
+Depends: P1 (P2 for settings). Scope: contact form (validation, honeypot, states) storing to Supabase `inquiries` (decided), WhatsApp + email CTAs from settings, service inquiry pathway (service preselect), CTAs site-wide.
 Acceptance: submission tested end-to-end; hidden CTAs when settings empty; no invented contact data.
 
 ## Phase 6 — Admin Auth & Shell
@@ -49,12 +50,13 @@ Depends: P9. Scope: cross-browser/device QA, RTL review, Netlify deploy + env, d
 Acceptance: production build deployed, smoke test checklist executed and recorded.
 
 ## Risks / Unresolved Decisions
-1. Arabic font choice (IBM Plex Sans Arabic proposed) — owner confirm.
+1. ~~Arabic font choice~~ — RESOLVED: IBM Plex Sans Arabic.
 2. SPA SEO vs prerendering (Phase 9).
-3. Contact form storage: Netlify Forms (free quota limits) vs Supabase `inquiries`.
-4. Public storage bucket exposes known URLs; acceptable? 
+3. ~~Contact form storage~~ — RESOLVED: Supabase `inquiries` (anon insert-only). Open: spam protection approach (P5).
+4. ~~Public bucket~~ — RESOLVED: separate public (published only) and private (drafts) buckets; mechanism in P2.
 5. Supabase free-tier project pausing, storage/egress limits.
-6. Exposing `client_name` safely (view vs column policy).
+6. `client_name` private by default; exact view/column mechanism in P2.
 7. Logo asset not yet designed; real portfolio content, About copy, and contact details must come from the owner (none invented).
 8. Gray #94A3B8 fails contrast on white for text (see BRAND.md).
 9. Multi-account handoff: context loss → HANDOFF.md must stay accurate.
+10. Tagline translations (ar/fr) are proposals — owner review. 11. Phase 1 visuals were not checked in a real browser (see HANDOFF).
