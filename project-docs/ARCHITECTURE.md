@@ -27,7 +27,7 @@ Public and admin are separate route trees; admin code is code-split so visitors 
 - SEO: per-language title/description, `hreflang` alternates + `x-default` (ar), canonical URLs, sitemap per language.
 - SPA SEO risk: client-rendered metadata may be weakly indexed. Options (decide in Phase 9): Netlify prerendering / build-time static prerender of public routes. See ROADMAP risks.
 
-## 4. Database Plan (Supabase Postgres; migrations are NOT created in Phase 0)
+## 4. Database (Supabase Postgres; ordered migrations in `supabase/migrations/`, implemented in Phase 2)
 Multilingual fields use `jsonb` shaped `{"ar": "...", "fr": "...", "en": "..."}` (simple, fewer joins). Validation via CHECK/zod.
 
 | Table | Key columns |
@@ -37,7 +37,7 @@ Multilingual fields use `jsonb` shaped `{"ar": "...", "fr": "...", "en": "..."}`
 | `services` | `id`, `slug`, `sort_order`, `title jsonb`, `summary jsonb`, `description jsonb`, `icon`, `is_published` |
 | `categories` | `id`, `slug`, `name jsonb`, `sort_order` |
 | `projects` | `id`, `slug`, `category_id`, `title jsonb`, `client_name text null`, `client_publishable bool NOT NULL DEFAULT false`, `description jsonb`, `challenge jsonb`, `solution jsonb`, `deliverables jsonb` (per-lang arrays), `technologies text[]`, `project_url text null`, `cover_image_id`, `status` (`draft`/`published`), `published_at`, `sort_order`, timestamps |
-| `project_images` | `id`, `project_id`, `storage_path`, `alt jsonb`, `sort_order`, `width`, `height` |
+| `project_images` | `id`, `project_id`, `storage_path` (private bucket), `public_path` (public bucket copy, nullable), `alt jsonb`, `sort_order`, `width`, `height` |
 | `inquiries` (DECIDED: contact messages stored in Supabase) | `id`, `name`, `email/phone`, `service`, `message`, `lang`, `created_at` |
 
 ## 5. Row Level Security (RLS enabled on ALL tables)
@@ -48,13 +48,13 @@ Helper: `is_admin()` = `exists(select 1 from admin_users where user_id = auth.ui
 - `admin_users`: no public access; admin read-only; insert via SQL editor only.
 - Draft data never exposed. **Client names are private by default** (`client_publishable = false`). Public project data must not expose private client information: anon reads go through a public view/column-limited access that returns `client_name` only when `client_publishable = true` (exact mechanism in Phase 2; anon must have no direct SELECT on `client_name`).
 
-## 6. Storage (updated in Phase 1 — separate access rules)
-Two buckets with separate policies (final names/mechanism implemented in Phase 2):
-- `project-media-public` — ONLY assets of published projects. Public read; write/delete admin only. An asset is placed here when its project is published (copy/move) and removed on unpublish/delete.
-- `project-media-private` — drafts and unpublished/sensitive assets. NO public access; admin-only read/write (admin previews via signed URLs).
-- Public images must never expose private drafts or sensitive assets. Do NOT rely on "unguessable paths" for privacy.
-- Limits: allowed MIME (jpeg, png, webp), max ~5 MB pre-compression; client-side resize to ≤2000px and WebP conversion before upload.
-- Free tier awareness: Supabase ~1 GB storage, ~500 MB DB, limited egress; Netlify free bandwidth/build minutes. Use Supabase image transformations only if plan allows. Free projects may pause after inactivity.
+## 6. Storage (implemented in Phase 2 — separate access rules)
+Two buckets, both limited to jpeg/png/webp and 5 MB per file; object names are `<project_id>/<file>`.
+- `project-media-private` (not public): drafts/unpublished/source files. Policies: authenticated **admin only** for every operation. Anonymous users have no access.
+- `project-media-public` (public URL): copies of assets of **published** projects only. Visitors read via the public URL; there is NO anon policy, so they cannot list objects. Admin-only write/update/delete, and INSERT/UPDATE additionally require the first folder to be the id of a **published** project (DB-enforced).
+- `project_images.storage_path` = private-bucket object; `public_path` = public copy (NULL until promoted). Public views expose only `public_path`, never `storage_path`.
+- Workflow (Phase 7): upload to private → on publish copy to public and set `public_path` → on unpublish/delete remove public copies and null `public_path`. Residual risk: a public copy is URL-reachable until cleanup runs.
+- Free tier: ~1 GB storage / limited egress (verify current limits); client-side resize ≤2000px and WebP before upload; Supabase image transformations only if the plan allows.
 
 ## 7. Authentication & Authorization
 - Supabase Auth email+password for ONE admin; public sign-ups disabled in dashboard; admin created manually and inserted in `admin_users`.
@@ -83,3 +83,14 @@ Netlify: build `vite build`, publish `dist`, SPA fallback `/* /index.html 200`, 
 - Layout: `src/public/layout/{Header,Footer,LanguageSwitcher,PublicLayout}.tsx`; mobile nav is a toggle button + panel (breakpoint 64em).
 - Design system: `src/styles/{tokens,base,components}.css`; UI primitives in `src/shared/ui/` (Button, ButtonLink, Container, PageHeader, PlaceholderNotice, Logo, icons).
 - No Supabase client, env access, auth, or migrations exist yet.
+
+## 13. Phase 2 Implementation Notes
+- **Migrations** (`supabase/migrations/2026122100NN_*.sql`): 01 helpers + `admin_users` + `is_admin()`; 02 `site_settings`/`services`/`categories`; 03 `projects`/`project_images`; 04 `inquiries`; 05 public views; 06 storage buckets + policies; 07 structural seed (5 unpublished services, 2 empty contact settings; no projects/clients/categories).
+- **Single admin**: `admin_users` has a unique index on `((true))` so only one row can exist; no INSERT/UPDATE/DELETE privilege for API roles (row is created manually). `is_admin()` is `SECURITY DEFINER`, `STABLE`, `search_path = ''`; every public function has a fixed `search_path`.
+- **Privileges**: API roles get nothing by default (`ALTER DEFAULT PRIVILEGES … REVOKE`), then explicit minimal GRANTs per table. `anon` has NO privilege on `projects`, `project_images`, `admin_users`, `inquiries` (select/update/delete).
+- **Public projects**: `public_projects` / `public_project_images` views (owner rights, `security_invoker = false` on purpose): published rows only; `client_name` returned only when `client_publishable`; no `status`, `client_publishable` or `storage_path` columns.
+- **Publishing rules (DB-enforced)**: `status='published'` requires a category and complete ar+fr+en `title` and `description`; `published_at` is set/cleared by trigger; `client_publishable` requires a `client_name`; cover image must belong to the same project (composite FK).
+- **Multilingual jsonb** validated by `is_valid_i18n` / `is_valid_i18n_list` (keys ar/fr/en only, string values, length limits).
+- **Inquiries**: anon/authenticated INSERT only, by column grant (`name,email,phone,service_key,message,lang`) so `id/status/created_at` cannot be set; INSERT … RETURNING is denied (clients must not `.select()`); an email or phone is required; admin can read/delete and change only `status`. A coarse GLOBAL flood guard allows at most 30 inserts/minute (a flood can temporarily block the form for everyone; per-visitor protection comes in Phase 5).
+- **Frontend**: `src/lib/supabase/client.ts` (lazy singleton, placeholder-safe, rejects service-role/secret keys), `database.types.ts` (hand-maintained), `src/lib/api/` (`getPublishedProjects`, `getPublishedProjectBySlug`, `getProjectImages`, `getCategories`, `getPublishedServices`, `getPublicSettings`, `publicImageUrl`, `submitInquiry`, `localize`, `ApiError`). Functions take an optional client for testing. The public pages are NOT wired to data yet (Phases 3–5).
+- Setup steps: `project-docs/SUPABASE_SETUP.md`.

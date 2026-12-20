@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-20 — Phase 2 (Supabase Schema & Security)
+### Added
+- `supabase/migrations/` (7 ordered files): tables `admin_users`, `site_settings`, `services`, `categories`, `projects`, `project_images`, `inquiries`; constraints, indexes, timestamps, multilingual jsonb validation; RLS on all tables; `is_admin()` (SECURITY DEFINER, fixed search_path); single-admin unique index; public views `public_projects` / `public_project_images`; storage buckets `project-media-public` / `project-media-private` + policies; structural seed (5 unpublished services, 2 empty contact settings).
+- `src/lib/supabase/` (client with env validation and service-role-key rejection, hand-maintained `database.types.ts`), `src/lib/api/` (typed public reads, `submitInquiry`, `localize`, `ApiError`), `src/vite-env.d.ts`.
+- `supabase/tests/` (Supabase stub, 81 SQL RLS checks, local runner; API integration test through PostgREST).
+- `project-docs/SUPABASE_SETUP.md`.
+- Dependency: `@supabase/supabase-js`.
+### Changed
+- ARCHITECTURE.md (storage design with `public_path`, Phase 2 notes), ROADMAP.md, eslint ignores `supabase/tests/api`.
+### Verification (executed)
+- Local PostgreSQL 16 + Supabase stub: 81/81 SQL checks; mutation check (deliberately weakened policies → 7 expected failures). API layer via real PostgREST v16.8: 30/30. typecheck, lint, build: see HANDOFF.md.
+### Not verified
+- Nothing was run against a real Supabase project (no credentials/access). Manual steps: SUPABASE_SETUP.md §6.
+
 ## [0.1.0] — 2026-12-20 — Phase 1 (Foundation)
 ### Added
 - Vite + React 19 + TypeScript app, ESLint flat config, `.env.example` (placeholders), `.gitignore`, `public/_redirects` (SPA fallback), README.

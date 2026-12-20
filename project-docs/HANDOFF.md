@@ -1,49 +1,46 @@
 # ATRIA — HANDOFF (self-contained)
 
 ## Project in One Paragraph
-ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) studio website. React + Vite + TypeScript, Supabase (DB/Auth/Storage, RLS) as CMS for ONE admin, Netlify hosting. Built in independent phases by different Claude accounts. Read project-docs/PROJECT.md, BRAND.md, ARCHITECTURE.md, ROADMAP.md first. Repo: CUBE-777/ATRIA.
+ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) studio website. React + Vite + TypeScript, Supabase (DB/Auth/Storage, RLS) as CMS for ONE admin, Netlify hosting. Built in independent phases by different Claude accounts. Read project-docs/PROJECT.md, BRAND.md, ARCHITECTURE.md, ROADMAP.md, SUPABASE_SETUP.md first. Repo: CUBE-777/ATRIA.
 
 ## Current Status
-- Phase 0: COMPLETE. Phase 1 (Foundation): COMPLETE (2026-12-20).
-- Next: Phase 2 — Supabase Schema & Security. Not started.
+- Phase 0 (docs) COMPLETE · Phase 1 (foundation) COMPLETE · **Phase 2 (Supabase schema & security) COMPLETE (2026-12-20) — verified on a LOCAL PostgreSQL, NOT on a real Supabase project.**
+- Next: Phase 3 — Public Pages. Not started.
 
-## Completed Work (Phase 1)
-App scaffold; routing (`/` → `/ar`, `/:lang/*`, invalid lang → `/ar`, reserved `/admin/*` with no auth); typed in-house i18n; RTL/LTR via `<html dir>` + CSS logical properties; design tokens/base/components CSS; Button/ButtonLink/Container/PageHeader/PlaceholderNotice/Logo; header, footer, language switcher, responsive mobile nav; placeholder pages for all public routes (no invented content); `.env.example`; `public/_redirects`.
+## Phase 2 — What Exists
+- `supabase/migrations/` — 7 ordered SQL files (see ARCHITECTURE.md §13). Tables: admin_users, site_settings, services, categories, projects, project_images, inquiries. RLS on all. `is_admin()` SECURITY DEFINER + fixed search_path. Single-admin unique index. Views `public_projects`, `public_project_images`. Buckets `project-media-public` / `project-media-private` + policies. Seed: 5 unpublished services (titles), 2 empty contact settings (`contact_whatsapp`, `contact_email` = JSON null). NO fake projects/clients/categories.
+- `src/lib/supabase/client.ts` — `getSupabase()` (lazy; throws `SupabaseConfigError` if env missing/placeholder; rejects service-role/secret keys), `readSupabaseConfig`, `isSupabaseConfigured`. `database.types.ts` — hand-maintained types.
+- `src/lib/api/` — `getPublishedProjects`, `getPublishedProjectBySlug`, `getProjectImages`, `getCategories`, `getPublishedServices`, `getPublicSettings`, `publicImageUrl`, `submitInquiry` (insert-only, no `.select()`), `localize` (no cross-language fallback), `ApiError` (`isRateLimited`, `isValidation`). Each takes an optional client for testing.
+- `supabase/tests/` — `00_supabase_stub.sql`, `rls_tests.sql`, `run_local.sh`, `api/` (PostgREST integration). `project-docs/SUPABASE_SETUP.md` — owner setup + manual verification.
+- Public pages were NOT changed and are NOT wired to Supabase yet (Phases 3–5). The app does not need env vars to run.
 
-## Important Files
-- `src/app/AppRoutes.tsx`, `LangLayout.tsx`, `RootRedirect.tsx` — routing.
-- `src/i18n/` — `config.ts` (languages, default, storage), `paths.ts`, `locales/{ar,fr,en}.ts` (en defines the type; ar/fr must match), `I18nProvider.tsx`, `I18nContext.ts` (`useI18n()` → `{lang, dir, t}`).
-- `src/public/layout/` — Header, Footer, LanguageSwitcher, PublicLayout. `src/public/pages/` — pages. `src/public/content.ts` — service/sector keys.
-- `src/shared/ui/`, `src/shared/hooks/usePageTitle.ts`; `src/styles/{tokens,base,components}.css`.
-- Add new user-facing text ONLY in all three locale files. Use CSS logical properties only. Add new derived colors to BRAND.md first.
-
-## Dependencies Added
-Runtime: react, react-dom, react-router-dom, @fontsource/montserrat, @fontsource/ibm-plex-sans-arabic. Dev: vite, @vitejs/plugin-react, typescript, eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, @types/react, @types/react-dom, @types/node. (No i18n or UI libraries.)
+## Dependencies Added (Phase 2)
+`@supabase/supabase-js` only. Test tooling (tsx, jsdom, PostgREST binary, PostgreSQL) used with `--no-save`/outside the repo.
 
 ## Commands Executed and Actual Results
-- `npm install` → 0 vulnerabilities reported.
-- `npm run typecheck` (`tsc -b`) → passed (after fixing one TS error found on first run).
-- `npm run lint` → passed, no warnings.
-- `npm run build` → passed (65 modules; JS 274 kB / 87 kB gzip; CSS 9.7 kB).
-- Runtime script (jsdom + tsx, installed with `--no-save`, NOT committed): 108/108 checks passed — `/`→`/ar`; dir/lang per language; all routes × 3 languages render the right h1 and stay on route; no mixed-language text in `main`; 404 per language; invalid lang → `/ar`; language switch keeps route (incl. project slug); explicit choice persisted; mobile nav open/close/Escape/link/language switch; `/admin` reserved + noindex; no console errors/warnings.
-- Static greps: no physical-direction CSS properties; no hardcoded UI strings outside locales; no secrets.
-- NOT executed: real-browser/visual testing (no browser available), Lighthouse/axe, device testing. Layout, fonts rendering, and the mobile breakpoint look were not visually verified.
+- `npm run typecheck` → passed. `npm run lint` → passed. `npm run build` → passed (JS 274 kB / 87 kB gzip — unchanged, Supabase code is not imported by pages yet).
+- PostgreSQL 16.16 (apt) + Supabase STUB: all migrations applied cleanly in order. `supabase/tests/run_local.sh` → **81/81 passed** (anon, authenticated non-admin, admin, storage policies, constraints, flood guard, structure/seed checks).
+- Mutation check (deliberately leaked projects/inquiries to anon and weakened the public-bucket policy in a scratch DB) → 7 expected FAILs, proving the tests detect regressions.
+- `supabase/tests/api/run_api.sh` (typed API layer through real PostgREST v16.8 against the migrated DB, with locally signed test JWTs) → **30/30 passed** (public reads, hidden private fields, 42501 on direct table access, inquiry insert/validation/RLS, admin reads, flood guard surfaced as `ApiError.isRateLimited`).
+- Phase 1 UI regression script (jsdom) → 108/108 passed. Secrets scan → none. `.env.example` placeholders only.
 
-## Known Issues / Notes
-- `/` honours a language stored by an explicit switcher click (per ARCHITECTURE); clean first visit → `/ar`.
-- Tagline ar/fr translations are proposals (owner review). Logo is a temporary text wordmark.
-- Footer uses `new Date().getFullYear()`; no contact details exist (none invented).
-- Language links in the switcher always show native names (العربية / Français / English).
-- Not pushed to GitHub from this environment unless stated by the user; deliver as committed files/zip.
+## NOT Verified (be honest)
+- Nothing ran against a REAL Supabase project: real Auth (sign-up disabled, user creation), real Storage API/policies on `storage.objects` (stubbed locally), dashboard Security Advisor, GoTrue JWT claims, real `anon`/`authenticated` default grants. Owner must follow SUPABASE_SETUP.md §3–§6 and record results here.
+- Local stub = vanilla Postgres, not Supabase's exact `auth`/`storage` schemas.
+- Git push from this environment is not possible (no credentials); changes are committed locally on `main`.
 
-## Pending Work
-Phases 2–10 per ROADMAP.md.
+## Known Issues / Decisions
+- Hand-maintained DB types (keep in sync with migrations).
+- `public_projects`/`public_project_images` are intentional definer views (Security Advisor warns).
+- Public-bucket copies stay URL-reachable until cleanup; Phase 7 MUST delete copies and null `public_path` on unpublish/delete.
+- Global flood guard: 30 inquiries/minute total (can be abused to block the form); add honeypot/captcha in Phase 5.
+- `inquiries` insert must not use `.select()`/RETURNING (visitors cannot read rows).
+- Seeded service titles in ar/fr are the same proposals used in the UI (owner review).
+- Tagline translations and logo remain open from Phase 1.
 
 ## Hard Constraints (unchanged)
-Arabic default; real portfolio content only; never invent contact data; no service-role key in frontend/repo; RLS on all tables; minimal dependencies; free-tier compatible; never claim a test passed unless executed; do only your phase; update HANDOFF.md + CHANGELOG.md.
-
-## Decisions Recorded
-Arabic font = IBM Plex Sans Arabic. Contact messages → Supabase `inquiries` (anon insert-only). Client names private by default (`client_publishable=false`); public data must not leak them. Public/private asset buckets are separate. Prerendering deferred to Phase 9.
+Arabic default; real portfolio content only; never invent contact data/clients/projects; no service-role key in frontend/repo; RLS on all tables; minimal dependencies; free-tier compatible; never claim a test passed unless executed; do only your phase; update HANDOFF.md + CHANGELOG.md.
 
 ## EXACT NEXT STEP
-Start **Phase 2 — Supabase Schema & Security** (ROADMAP.md): SQL migrations (tables incl. `inquiries`), RLS + `is_admin()`, public view hiding private client info, two storage buckets + policies, TS types + typed API layer, owner setup guide; test RLS as anon vs admin and record actual results. Do not begin Phase 3.
+1. Owner: complete SUPABASE_SETUP.md on a real project (migrations, sign-ups off, create admin, manual tests) and add the real results to this file.
+2. Then start **Phase 3 — Public Pages (static/service content)** per ROADMAP.md: Home, Services, Solutions, About with full ar/fr/en copy (owner-provided), per-language SEO metadata, loading/empty/error states; services/settings may use `src/lib/api` with graceful fallback when Supabase is not configured. Do not begin Phase 4.

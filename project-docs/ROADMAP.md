@@ -13,8 +13,9 @@ Implements the foundation ONLY. Supabase database/storage/RLS = Phase 2. Contact
 Depends: P0. Scope: Vite+React+TS scaffold, lint/format, routing with `/:lang`, i18n infrastructure (ar default), RTL/LTR switching, design tokens (colors, fonts incl. Arabic font choice, spacing), layout shell (header, nav, footer, language switcher), base UI primitives, placeholder pages, Netlify SPA config files (`_redirects`), `.env.example`.
 Acceptance: `npm run build` + lint + typecheck pass (executed); `/` → `/ar` RTL; fr/en LTR; switcher preserves route; reduced-motion respected; no hardcoded user-facing strings.
 
-## Phase 2 — Supabase Schema & Security
+## Phase 2 — Supabase Schema & Security — STATUS: COMPLETE (2026-12-20); verified locally, NOT yet against a real Supabase project
 Depends: P1. Scope: SQL migrations (tables, constraints, indexes incl. `inquiries` + `client_publishable DEFAULT false`), RLS policies (anon insert-only on `inquiries`), public view hiding private client info, `is_admin()`, TWO storage buckets (public = published assets only; private = drafts/unpublished) + policies, seed for categories/services structure (no fake projects/clients), TS types, typed API layer, `docs` for owner setup steps.
+Actual: 7 migrations, 81 SQL RLS checks + 30 API checks passed on a local PostgreSQL 16 with a Supabase stub (see HANDOFF). Owner must still run SUPABASE_SETUP.md §3–§6 on the real project.
 Acceptance: RLS verified with anon vs admin test queries (documented, executed); draft projects invisible to anon; anon cannot write; no service key in repo.
 
 ## Phase 3 — Public Pages (static/service content)
@@ -35,7 +36,7 @@ Acceptance: unauthenticated access redirected; non-admin authenticated user deni
 
 ## Phase 7 — Admin: Portfolio CMS
 Depends: P6, P4. Scope: project CRUD, publish/unpublish, multilingual forms, category management, image upload (validation, compression, reorder, cover), delete with storage cleanup, confirmation dialogs.
-Acceptance: full lifecycle verified; draft→publish reflected publicly; storage permissions verified.
+Acceptance: full lifecycle verified; draft→publish reflected publicly; storage permissions verified; publish copies images to the public bucket and sets `public_path`; unpublish/delete REMOVES public copies and nulls `public_path` (see SUPABASE_SETUP.md §7).
 
 ## Phase 8 — Admin: Site Content
 Depends: P7. Scope: edit services, site settings (contact info, hero/about text, SEO defaults).
@@ -54,9 +55,10 @@ Acceptance: production build deployed, smoke test checklist executed and recorde
 2. SPA SEO vs prerendering (Phase 9).
 3. ~~Contact form storage~~ — RESOLVED: Supabase `inquiries` (anon insert-only). Open: spam protection approach (P5).
 4. ~~Public bucket~~ — RESOLVED: separate public (published only) and private (drafts) buckets; mechanism in P2.
-5. Supabase free-tier project pausing, storage/egress limits.
-6. `client_name` private by default; exact view/column mechanism in P2.
+5. Supabase free-tier project pausing, storage/egress limits. Phase 2 RLS/migrations are untested on a real project (owner to run SUPABASE_SETUP.md §6).
+6. ~~`client_name`~~ — RESOLVED in P2: private by default, exposed only via `public_projects` when `client_publishable`.
 7. Logo asset not yet designed; real portfolio content, About copy, and contact details must come from the owner (none invented).
 8. Gray #94A3B8 fails contrast on white for text (see BRAND.md).
 9. Multi-account handoff: context loss → HANDOFF.md must stay accurate.
 10. Tagline translations (ar/fr) are proposals — owner review. 11. Phase 1 visuals were not checked in a real browser (see HANDOFF).
+12. Public-bucket copies stay URL-reachable until Phase 7 cleanup on unpublish. 13. Global inquiry flood guard (30/min) can be abused to block the form; add captcha/honeypot in Phase 5. 14. Supabase Security Advisor will flag the two intentional definer views.

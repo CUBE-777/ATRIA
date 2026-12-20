@@ -10,3 +10,6 @@ npm run lint       # ESLint
 npm run build      # typecheck + production build
 ```
 Copy `.env.example` to `.env.local` when Supabase is introduced (Phase 2).
+
+## Supabase (Phase 2)
+Schema, RLS and storage live in `supabase/migrations/`. Setup and manual verification: `project-docs/SUPABASE_SETUP.md`. Local database tests: `supabase/tests/run_local.sh` (needs PostgreSQL ≥15 and psql).
