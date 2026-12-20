@@ -5,7 +5,8 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 
 ## Current Status
 - Phase 0 (docs) COMPLETE · Phase 1 (foundation) COMPLETE · Phase 2 (Supabase schema & security) COMPLETE (2026-12-20) — verified on a LOCAL PostgreSQL, NOT on a real Supabase project · **Phase 3 (public pages) COMPLETE (2026-12-21) — all copy is DRAFT placeholder text awaiting owner review; visuals NOT checked in a real browser.**
-- Next: Phase 4 — Portfolio (public). Not started. (Phase 5 may also start: it depends on P1/P2.)
+- **Phase 4 (Portfolio) IMPLEMENTED (2026-12-21)** — tested in real headless Chromium against a MOCKED Supabase; NOT against a real Supabase project. Do not treat "only published projects are visible" as verified until the owner does the real-project check below.
+- Next: Phase 5 — Contact & Conversion (Phase 4 done, pending owner verification).
 
 ## Phase 2 — What Exists
 - `supabase/migrations/` — 7 ordered SQL files (see ARCHITECTURE.md §13). Tables: admin_users, site_settings, services, categories, projects, project_images, inquiries. RLS on all. `is_admin()` SECURITY DEFINER + fixed search_path. Single-admin unique index. Views `public_projects`, `public_project_images`. Buckets `project-media-public` / `project-media-private` + policies. Seed: 5 unpublished services (titles), 2 empty contact settings (`contact_whatsapp`, `contact_email` = JSON null). NO fake projects/clients/categories.
@@ -22,6 +23,28 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 - Data: `useServices` / `useSettings` (`src/public/hooks/useRemoteData.ts`). Env not set → "unconfigured" → default copy, no loading flash, Supabase chunk never downloaded. Env set → loading skeleton → published `services` rows override title/summary/description for the CURRENT language only (`localize`, no cross-language fallback; a row without summary/description keeps the draft default copy); unknown published slugs are appended; empty list → defaults; request failure or a privileged key → visible error notice with Retry + defaults still shown. `about_text` (public setting, JSON `{ar,fr,en}`, paragraphs split on blank lines) replaces the About story placeholder when present for the language. `hero_text` is NOT read. `about_text` is NOT seeded (Phase 8 admin will own it).
 - Contact: pages only link to `/:lang/contact`; no phone/email/WhatsApp is displayed (Phase 5). Service preselect pathway is Phase 5 (links are plain, no query params).
 - Bundle: the Supabase client lives in a lazy `data` chunk (`src/public/data.ts`); do not import `lib/api` or `lib/supabase` statically from pages/hooks or the main bundle grows by ~220 kB.
+
+## Phase 4 — What Exists
+- Routes: `/:lang/portfolio` (list + `?category=<slug>` filter), `/:lang/portfolio/:slug` (details; unknown slug → `NotFoundPage`). Home has a featured block (3 projects).
+- Files: `src/public/pages/{Portfolio,ProjectDetails,Home}Page.tsx`, `src/public/components/{ProjectCard,MediaImage,FeaturedProjects}.tsx`, `src/public/portfolio.ts` (pure helpers), `src/public/data.ts` (lazy data layer), `src/public/hooks/useRemoteData.ts` (`usePortfolio`, `useCategories`, `useProjectDetail`), `src/lib/api/public.ts` (+`getImagesForProjects`), `src/shared/ui/{StatusNotice,icons}.tsx`, `src/styles/components.css`, `src/i18n/locales/*.ts`, `tests/phase4/*`, project-docs.
+- Behaviour: data comes only from `public_projects`, `public_project_images`, `categories` (never `projects`/`project_images`/private bucket). No cross-language fallback: a project without a title in the current language is skipped (list) or 404 (details); missing description/challenge/solution/etc. hide that block; category chip hidden if no name in the language or no visible project. Cover = `cover_image_id` if it has a public copy, else first public image, else neutral block. Featured = first 3 in API order (sort_order, published_at desc), not a curated flag. Home block is silent on error (Portfolio owns the retry UI).
+- Copy to review: new UI strings (`portfolio.*`, `project.*`, `home.featuredHeading`, `seo.portfolio`) are neutral labels written by the assistant — owner/native review of ar/fr wording advised. `portfolio.intro` was changed from "Real projects will be showcased here." to a neutral sentence. No studio story or marketing claims were added.
+- `getImagesForProjects` is new (bulk `in` query on the existing view); it was NOT run through `supabase/tests/api` (no PostgREST/PostgreSQL here).
+
+## Phase 4 — Commands Executed and Actual Results (2026-12-21)
+- Baseline before changes: typecheck, lint, build passed (main JS 301.95 kB).
+- After: `npm run typecheck` → passed · `npm run lint` → passed · `npm run build` → passed (main JS 313.55 kB / 98.18 kB gzip; `data` chunk 221.95 kB / 57.75 kB gzip; CSS 16.89 kB; no warnings).
+- `tests/phase4/run.mjs` (README there): real headless Chromium 158 via Playwright, production builds served statically, Supabase REST + storage MOCKED at the network level with synthetic fixtures → **410/410 checks passed**. Covers ar/fr/en: listing counts, filters (incl. deep link, unknown/empty slug, kept across language switch, category without a French name hidden), covers/alt/lazy, broken-image placeholder, details content blocks, client/URL handling (`javascript:` URL not linked), gallery order/attributes, slug change without stale content, unknown slug → 404 without stale SEO tags, project without title in a language → 404, Home featured (3 cards, link, hidden when empty/error), loading/empty/error/retry states, Supabase-not-configured build (no data chunk requested, empty state, 404), only public views requested and private bucket never requested, language purity, `<html lang/dir>`, 1 h1/1 main, no console errors, RTL/LTR grid order and mirrored back arrow, 3/2/1 columns at 1280/768/375, no horizontal overflow for Home/Services/Solutions/About/Contact/Portfolio/Details/404 × ar/fr/en × 375/768/1280, and axe-core (all rules incl. colour contrast, run in a real browser) → 0 violations on 15 page/state combinations.
+- Mutation check: deliberately injected bugs (filter ignored, cross-language title fallback, unsafe URL, no image-error fallback, stale state on slug change) were each detected (the stale-state one only after adding a dedicated check); source then restored.
+- Screenshots were inspected by the assistant (ar 375/768/1280 for all pages; en/fr portfolio; en home). Two defects found and fixed: placeholder text not centred in cards; half-empty gallery row. No defects seen in the Phase 3 pages besides what is under Phase 3 fixes (CHANGELOG 0.4.0).
+
+## Phase 4 — NOT Verified (be honest)
+- **Real Supabase**: nothing ran against a real project. Owner must check: publish a project with all three languages + images in the public bucket → it appears; set it to draft/unpublish → it disappears from list, details (404) and Home; `client_name` appears only when `client_publishable`; the public image URL loads; a project whose images are not yet copied to the public bucket shows the placeholder, not a broken icon. The mock CANNOT prove RLS/view behaviour (Phase 2 SQL tests do, locally).
+- Existing `supabase/tests` (SQL 81 + API 30) were NOT re-run in Phase 4 (no PostgreSQL/PostgREST here); Phase 4 changed no SQL.
+- Fixtures are synthetic; real photos (aspect ratios, weight, WebP quality) not seen. Real Arabic/French project content not seen. No real device, Safari/Firefox, screen reader, keyboard-only session or Lighthouse run. Fonts rendered in Chromium only.
+- A 404 for unknown slugs is client-rendered (HTTP 200 from Netlify SPA fallback); proper status codes/prerender/sitemap stay Phase 9. Project pages have no `noindex` on 404.
+- No lightbox/zoom on gallery images (not requested).
+- Mutation/test harness is not wired into CI or `package.json`.
 
 ## Phase 3 — Commands Executed and Actual Results (2026-12-21)
 - `npm ci`, then baseline before changes: `typecheck`, `lint`, `build` → all passed.
@@ -67,6 +90,9 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 ## Hard Constraints (unchanged)
 Arabic default; real portfolio content only; never invent contact data/clients/projects; no service-role key in frontend/repo; RLS on all tables; minimal dependencies; free-tier compatible; never claim a test passed unless executed; do only your phase; update HANDOFF.md + CHANGELOG.md.
 
-## EXACT NEXT STEP
+## EXACT NEXT STEP (after Phase 4)
+Owner: verify Phase 4 on the real Supabase project (checklist under "Phase 4 — NOT Verified"), then review ar/fr wording of the new labels. Then start **Phase 5 — Contact & Conversion** (do not start Phase 6+ unless assigned). Everything below is the pre-Phase-4 step list, kept for the owner items still open.
+
+## (Previous) STEP
 1. Owner: (a) complete SUPABASE_SETUP.md on a real project and record the real results here; (b) review/replace the DRAFT ar/fr/en copy from Phase 3 (search `data-placeholder` / the `*.details` and `about` keys) and supply the studio story (About) — either in `src/i18n/locales/*.ts` or later via the `about_text` setting / `services` rows; (c) open the four pages in a real browser at three widths and report visual issues.
 2. Then start **Phase 4 — Portfolio (public)** per ROADMAP.md (needs P2 + P3, both done): list, category filter, details page, gallery, lazy images, empty state, unknown slug → 404. Reuse `useRemoteData`/`ErrorNotice`/`LoadingBlock`; keep the Supabase client behind the lazy `data` chunk. Add the Home "featured published projects" block in that phase (intentionally omitted in Phase 3). Do not begin Phase 5+ unless assigned.

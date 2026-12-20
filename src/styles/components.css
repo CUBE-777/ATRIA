@@ -535,3 +535,193 @@
     padding-block: var(--space-24);
   }
 }
+
+/* ---------- Phase 4: portfolio ---------- */
+.skeleton--tall {
+  min-block-size: 18rem;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-8);
+}
+.filter-btn {
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-black);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--duration-fast), color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.filter-btn:hover {
+  border-color: var(--color-black);
+}
+.filter-btn[aria-pressed='true'] {
+  border-color: var(--color-black);
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.project-grid {
+  grid-template-columns: 1fr;
+}
+.project-card.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.project-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+.project-card__media img,
+.project-card__empty {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.project-card__media .media-fallback {
+  block-size: 100%;
+}
+.project-card__media img {
+  object-fit: cover;
+}
+.project-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-6);
+}
+.project-card__body h2,
+.project-card__body h3 {
+  margin-block-end: var(--space-2);
+  font-size: var(--text-lg);
+}
+.project-card__category {
+  margin-block-end: var(--space-1);
+  color: var(--color-blue);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.project-card__description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin-block-end: 0;
+}
+
+.media-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 8rem;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* Project details */
+.project-header .btn--ghost {
+  margin-block-end: var(--space-3);
+}
+.project-header__category {
+  margin-block-end: var(--space-2);
+  color: var(--color-blue);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.project-gallery {
+  padding-block-end: 0;
+}
+.gallery {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.gallery__item {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.gallery__item img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 40rem;
+  object-fit: contain;
+}
+.gallery__item .gallery__img--auto {
+  aspect-ratio: 4 / 3;
+  block-size: auto;
+  object-fit: cover;
+}
+.project-details {
+  display: grid;
+  gap: var(--space-12);
+}
+.project-block + .project-block {
+  margin-block-start: var(--space-8);
+}
+.project-block h2 {
+  margin-block-end: var(--space-3);
+}
+.project-details__side {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+.project-meta {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+.project-meta dt {
+  margin-block-end: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.project-meta dd {
+  margin: 0;
+}
+.project-details__side .btn {
+  justify-self: start;
+}
+
+@media (min-width: 40em) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 48em) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd number of images: the first one spans the row so no half-empty row is left (1, 3, 5…). */
+  .gallery__item:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .project-details {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 64em) {
+  .project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

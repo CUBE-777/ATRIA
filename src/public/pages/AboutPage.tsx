@@ -39,8 +39,8 @@ export function AboutPage() {
               {state.status === 'error' ? <ErrorNotice onRetry={retry} /> : null}
               {paragraphs.length > 0 ? (
                 <div className="prose">
-                  {paragraphs.map((text) => (
-                    <p key={text}>{text}</p>
+                  {paragraphs.map((text, index) => (
+                    <p key={index}>{text}</p>
                   ))}
                 </div>
               ) : (

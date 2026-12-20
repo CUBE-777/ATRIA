@@ -4,6 +4,28 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-21 — Phase 4 (Portfolio)
+### Added
+- Portfolio page (`PortfolioPage.tsx`): published projects as cards (cover, category, title, clamped description), category filter (All + categories that have a visible project and a name in the current language; state in `?category=slug`, kept across language switches; unknown/empty slug → All), loading skeleton, empty, error + Retry states. Categories failing to load only hides the filter.
+- Project details (`ProjectDetailsPage.tsx`): localized title, category, overview, challenge, solution, deliverables, technologies, client (only when the public view exposes it), safe external project link (http/https only), responsive image gallery (cover first, lazy, async decode, width/height when known, localized alt with title fallback, graceful placeholder on load failure), back link, CTA. Unknown/unpublished slug, unconfigured Supabase, or a project without a title in the current language → existing language-aware `NotFoundPage`. Network error → error notice + Retry (never a 404).
+- Home: `FeaturedProjects` (first 3 published projects, link to Portfolio); renders nothing while loading, on error, when unconfigured or when there are no projects.
+- `src/public/portfolio.ts` (pure view-model helpers, no Supabase import), `components/{ProjectCard,MediaImage,FeaturedProjects}.tsx`, `ExternalIcon`, CSS block "Phase 4" in `components.css` (existing tokens only, logical properties).
+- `getImagesForProjects(ids)` in `src/lib/api/public.ts`: one `public_project_images` query for all cards (avoids one request per project). Same view, no schema change.
+- `src/public/data.ts`: `fetchPortfolio`, `fetchProjectDetail`, `fetchCategories` (image URLs resolved with `publicImageUrl`; only `public_path` is used).
+- Translations ar/fr/en: `seo.portfolio`, `portfolio.*`, `project.*`, `home.featuredHeading/viewAllProjects`.
+- `tests/phase4/` browser test harness (Playwright + mocked REST; nothing added to package.json).
+### Fixed (Phase 3 code defects found in review)
+- `useRemoteData`: a loader returning `null` was reported as "unconfigured" (would have broken unknown slugs) and a changed `key` kept showing the previous result. Now `ready` with `null` is distinct; key change → loading; "not found" answers are not cached.
+- Home showed the "draft copy" notice even when all services came from owner-published copy; now only when draft copy is displayed (same as Services).
+- About: paragraph React keys were the text itself (duplicate paragraphs would collide).
+- `ErrorNotice` gained an optional `body` (the default text talks about service defaults).
+### Changed
+- Removed unused `project.slugLabel/body` keys; Portfolio/Project placeholder notices are gone (Contact still uses `PlaceholderNotice`).
+### Not changed
+- No migrations, RLS, storage policies, dependencies, Admin/CMS, Phase 5+.
+### Verification (executed)
+- `npm run typecheck`, `npm run lint`, `npm run build` → passed (main JS 313.55 kB / 98.18 kB gzip, was 301.95; lazy `data` chunk 221.95 kB — Supabase still not in the main bundle; CSS 16.89 kB). See HANDOFF.md for the 410-check browser run and its limits.
+
 ## [0.3.0] — 2026-12-21 — Phase 3 (Public Pages)
 ### Added
 - Real Home, Services, Solutions and About pages in ar/fr/en (`src/public/pages/{Home,Services,Solutions,About}Page.tsx`). Home: hero, services overview, "how we work" (Design/Build/Elevate), business types, closing CTA. Services: five services with summary, "may include" list and contact CTA. Solutions: six business types with relevant services. About: studio story, principles, approach, CTA.

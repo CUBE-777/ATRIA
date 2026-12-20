@@ -22,7 +22,7 @@ Acceptance: RLS verified with anon vs admin test queries (documented, executed);
 Depends: P1 (P2 for services/settings data). Scope: Home, Services, Solutions, About pages, full ar/fr/en copy (owner-provided or clearly marked placeholder needing review), SEO metadata per language, loading/empty/error states.
 Acceptance: all pages in 3 languages, correct direction, no mixed language, a11y checks (executed) with no critical issues.
 
-## Phase 4 — Portfolio (public)
+## Phase 4 — Portfolio (public) — STATUS: IMPLEMENTED & tested in a real browser against a MOCKED Supabase (2026-12-21); NOT verified against a real Supabase project, so the acceptance criterion "only published shown" is owner-pending (see HANDOFF)
 Depends: P2, P3. Scope: list, category filter, details page, image gallery, lazy loading, empty state when no projects.
 Acceptance: only published shown; unknown slug → 404 page; filter works in all languages; no fabricated content.
 

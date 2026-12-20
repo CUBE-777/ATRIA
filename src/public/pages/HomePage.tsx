@@ -8,6 +8,7 @@ import { DraftNotice } from '../../shared/ui/DraftNotice'
 import { ArrowForwardIcon } from '../../shared/ui/icons'
 import { ErrorNotice, LoadingBlock } from '../../shared/ui/StatusNotice'
 import { CtaBand } from '../components/CtaBand'
+import { FeaturedProjects } from '../components/FeaturedProjects'
 import { FeatureGrid } from '../components/FeatureGrid'
 import { PILLAR_KEYS, SECTOR_KEYS } from '../content'
 import { useServices } from '../hooks/useRemoteData'
@@ -41,7 +42,7 @@ export function HomePage() {
         <Container>
           <h2 id="home-services-heading">{t.home.servicesHeading}</h2>
           <p className="lead section__intro">{t.home.servicesIntro}</p>
-          <DraftNotice />
+          {state.status !== 'loading' && services.some((service) => service.isDraft) ? <DraftNotice /> : null}
           {state.status === 'loading' ? (
             <LoadingBlock count={5} />
           ) : (
@@ -92,6 +93,8 @@ export function HomePage() {
           </ButtonLink>
         </Container>
       </section>
+
+      <FeaturedProjects />
 
       <CtaBand
         title={t.home.ctaBandTitle}

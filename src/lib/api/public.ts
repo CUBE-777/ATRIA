@@ -41,6 +41,24 @@ export async function getProjectImages(
   )
 }
 
+/**
+ * Public images for several published projects in ONE request (used for the Portfolio/Home cards,
+ * avoids one request per project). Same `public_project_images` view as `getProjectImages`.
+ */
+export async function getImagesForProjects(
+  projectIds: string[],
+  client: AtriaSupabase = getSupabase(),
+): Promise<PublicProjectImage[]> {
+  if (projectIds.length === 0) return []
+  return unwrap(
+    await client
+      .from('public_project_images')
+      .select('*')
+      .in('project_id', projectIds)
+      .order('sort_order', { ascending: true }),
+  )
+}
+
 export async function getCategories(client: AtriaSupabase = getSupabase()): Promise<PublicCategory[]> {
   return unwrap(await client.from('categories').select('*').order('sort_order', { ascending: true }))
 }
