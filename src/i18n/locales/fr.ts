@@ -15,6 +15,37 @@ export const fr: Translations = {
     placeholderNotice:
       'Cette page est un espace réservé. Son contenu sera ajouté dans une phase ultérieure.',
     backToPortfolio: 'Retour au portfolio',
+    draftBadge: 'Texte provisoire',
+    draftNotice:
+      'Texte provisoire : ce contenu est un espace réservé en attente de validation par le propriétaire du studio.',
+    loading: 'Chargement…',
+    errorTitle: 'Impossible de charger les dernières données',
+    errorBody: 'Les informations sur les services n’ont pas pu être actualisées. Le contenu par défaut est affiché.',
+    retry: 'Réessayer',
+    discussService: 'Parlons de ce service',
+    relevantServices: 'Services concernés',
+    includesHeading: 'Peut inclure',
+  },
+  seo: {
+    home: {
+      title: 'ATRIA — Studio créatif et numérique | Concevoir. Construire. Élever.',
+      description:
+        'ATRIA est un studio créatif et numérique : design et identité visuelle, solutions d’impression, web et e-commerce, digitalisation des entreprises, médias et marketing.',
+    },
+    services: {
+      title: 'Services : design, impression, web, marketing | ATRIA',
+      description:
+        'Découvrez les cinq services d’ATRIA : design et identité visuelle, solutions d’impression, web et e-commerce, digitalisation des entreprises, médias et marketing.',
+    },
+    solutions: {
+      title: 'Solutions pour restaurants, salons et boutiques | ATRIA',
+      description:
+        'Des solutions créatives et numériques adaptées à chaque activité : restaurants et cafés, salons, boutiques de vêtements, parfumeries et épiceries.',
+    },
+    about: {
+      title: 'À propos | ATRIA',
+      description: 'Découvrez le studio ATRIA, sa façon de travailler et les principes qui le guident.',
+    },
   },
   nav: {
     home: 'Accueil',
@@ -30,12 +61,100 @@ export const fr: Translations = {
     ctaServices: 'Découvrir les services',
     ctaContact: 'Nous contacter',
     servicesHeading: 'Ce que nous faisons',
+    servicesIntro:
+      'Cinq domaines d’intervention qui couvrent votre identité visuelle et votre présence imprimée et numérique.',
+    viewAllServices: 'Voir tous les services',
+    pillarsHeading: 'Notre façon de travailler',
+    pillars: {
+      design: {
+        title: 'Concevoir',
+        body: 'Nous définissons une identité claire et un langage visuel pour votre activité.',
+      },
+      build: {
+        title: 'Construire',
+        body: 'Nous réalisons les sites web, les supports imprimés et les outils dont vous avez besoin.',
+      },
+      elevate: {
+        title: 'Élever',
+        body: 'Nous aidons votre activité à se présenter avec assurance et à se faire remarquer.',
+      },
+    },
+    sectorsIntro: 'Nous adaptons nos solutions au type d’activité que vous exercez.',
+    viewAllSolutions: 'Découvrir les solutions',
+    ctaBandTitle: 'Un projet en tête ?',
+    ctaBandBody: 'Parlez-nous de votre activité et de vos besoins.',
   },
-  services: { title: 'Services', intro: 'Les cinq domaines d’intervention d’ATRIA.' },
+  services: {
+    title: 'Services',
+    intro: 'Les cinq domaines d’intervention d’ATRIA.',
+    details: {
+      design: {
+        summary:
+          'Des identités visuelles et des systèmes de design qui donnent à votre activité un aspect clair et cohérent à chaque point de contact.',
+        includes: {
+          identity: 'Logo et identité visuelle',
+          guidelines: 'Charte graphique',
+          visuals: 'Visuels pour les réseaux sociaux et le marketing',
+          packaging: 'Design d’emballages et d’étiquettes',
+        },
+      },
+      printing: {
+        summary:
+          'La production de supports imprimés pour votre activité, de la papeterie courante à la signalétique et aux objets promotionnels.',
+        includes: {
+          stationery: 'Cartes de visite et papeterie',
+          leaflets: 'Flyers, brochures et menus',
+          signage: 'Signalétique et bâches',
+          merchandise: 'Objets personnalisés',
+        },
+      },
+      web: {
+        summary:
+          'Des sites web et des boutiques en ligne rapides, clairs et faciles à utiliser pour vos clients.',
+        includes: {
+          showcase: 'Sites vitrines et sites d’entreprise',
+          stores: 'Boutiques en ligne',
+          multilingual: 'Sites multilingues',
+          maintenance: 'Maintenance et mises à jour',
+        },
+      },
+      digital: {
+        summary:
+          'Des outils numériques pratiques qui aident une entreprise à organiser son travail quotidien et à renforcer sa présence en ligne.',
+        includes: {
+          presence: 'Mise en place de la présence en ligne',
+          catalogues: 'Catalogues et menus numériques',
+          tools: 'Outils et procédures internes simples',
+          guidance: 'Accompagnement vers le numérique',
+        },
+      },
+      media: {
+        summary: 'Des contenus et des campagnes qui aident votre activité à être vue et retenue.',
+        includes: {
+          social: 'Contenus pour les réseaux sociaux',
+          production: 'Contenus photo et vidéo',
+          campaigns: 'Planification de campagnes',
+          ads: 'Créations publicitaires',
+        },
+      },
+    },
+  },
   solutions: {
     title: 'Solutions',
     intro: 'Des solutions créatives et numériques pour différents types d’activités.',
     sectorsHeading: 'Types d’activités',
+    details: {
+      restaurants:
+        'Menus, signalétique, identité visuelle et présence en ligne à l’image de l’ambiance de votre établissement.',
+      salons: 'Une identité soignée, une présence en ligne claire et des supports imprimés adaptés à votre espace.',
+      clothing:
+        'Identité visuelle, emballages, contenus pour les réseaux sociaux et boutique en ligne pour présenter vos collections.',
+      perfume: 'Une identité et des emballages élégants, la mise en valeur des produits et une boutique en ligne.',
+      grocery:
+        'Une signalétique claire, des promotions imprimées et des outils numériques simples pour le quotidien.',
+      other:
+        'Chaque activité est différente. Parlez-nous de la vôtre et nous vous proposerons ce qui convient.',
+    },
   },
   portfolio: {
     title: 'Portfolio',
@@ -47,7 +166,42 @@ export const fr: Translations = {
     slugLabel: 'Projet',
     body: 'Les informations du projet seront affichées ici dans une phase ultérieure.',
   },
-  about: { title: 'À propos', intro: 'Les informations sur le studio seront ajoutées ici.' },
+  about: {
+    title: 'À propos',
+    intro: 'ATRIA est un studio créatif et numérique pluridisciplinaire.',
+    storyHeading: 'L’histoire du studio',
+    storyBody: 'Texte provisoire : l’histoire du studio sera fournie par le propriétaire.',
+    principlesHeading: 'Nos principes',
+    principles: {
+      clarity: {
+        title: 'Clarté',
+        body: 'Nous gardons les idées, les messages et les mises en page simples et faciles à comprendre.',
+      },
+      craft: { title: 'Savoir-faire', body: 'Nous soignons les détails de chaque fichier que nous livrons.' },
+      consistency: {
+        title: 'Cohérence',
+        body: 'Nous maintenons une image de marque cohérente sur l’imprimé, le web et les réseaux sociaux.',
+      },
+    },
+    approachHeading: 'Notre façon de travailler',
+    approach: {
+      understand: {
+        title: 'Comprendre',
+        body: 'Nous commençons par découvrir votre activité, votre public et vos objectifs.',
+      },
+      design: {
+        title: 'Concevoir',
+        body: 'Nous transformons cette compréhension en une identité et une direction visuelle claires.',
+      },
+      build: {
+        title: 'Construire',
+        body: 'Nous réalisons les sites web, les supports imprimés et les éléments dont vous avez besoin.',
+      },
+      deliver: { title: 'Livrer', body: 'Nous remettons un travail abouti, prêt à être utilisé.' },
+    },
+    ctaTitle: 'Parlons de votre projet',
+    ctaBody: 'Parlez-nous de votre activité et de vos besoins.',
+  },
   contact: {
     title: 'Contact',
     intro: 'Les moyens de contact et le formulaire de demande seront ajoutés dans une phase ultérieure.',

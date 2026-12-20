@@ -18,7 +18,7 @@ Depends: P1. Scope: SQL migrations (tables, constraints, indexes incl. `inquirie
 Actual: 7 migrations, 81 SQL RLS checks + 30 API checks passed on a local PostgreSQL 16 with a Supabase stub (see HANDOFF). Owner must still run SUPABASE_SETUP.md §3–§6 on the real project.
 Acceptance: RLS verified with anon vs admin test queries (documented, executed); draft projects invisible to anon; anon cannot write; no service key in repo.
 
-## Phase 3 — Public Pages (static/service content)
+## Phase 3 — Public Pages (static/service content) — STATUS: COMPLETE (2026-12-21); copy is DRAFT pending owner review; not checked in a real browser (see HANDOFF)
 Depends: P1 (P2 for services/settings data). Scope: Home, Services, Solutions, About pages, full ar/fr/en copy (owner-provided or clearly marked placeholder needing review), SEO metadata per language, loading/empty/error states.
 Acceptance: all pages in 3 languages, correct direction, no mixed language, a11y checks (executed) with no critical issues.
 

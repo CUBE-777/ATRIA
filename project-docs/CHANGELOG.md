@@ -4,6 +4,24 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-21 — Phase 3 (Public Pages)
+### Added
+- Real Home, Services, Solutions and About pages in ar/fr/en (`src/public/pages/{Home,Services,Solutions,About}Page.tsx`). Home: hero, services overview, "how we work" (Design/Build/Elevate), business types, closing CTA. Services: five services with summary, "may include" list and contact CTA. Solutions: six business types with relevant services. About: studio story, principles, approach, CTA.
+- Components: `ServiceItem`, `FeatureGrid`, `CtaBand` (`src/public/components/`); `DraftNotice`/`DraftBadge`, `LoadingBlock`/`ErrorNotice` (`src/shared/ui/`).
+- `src/shared/hooks/useSeo.ts`: per-language `<title>`, description, canonical, hreflang (ar/fr/en + x-default = ar) and basic Open Graph tags; tags are removed on unmount.
+- Supabase integration with graceful fallback: `src/public/hooks/useRemoteData.ts` (loading/ready/error/unconfigured, session cache, retry), `src/public/data.ts` (lazy-loaded so the Supabase client is NOT in the main bundle), `src/public/services.ts` (merges published `services` rows over default copy per language; optional `about_text` setting; no cross-language fallback).
+- Translations: new `seo`, `common` (draft/loading/error), `home`, `services.details`, `solutions.details`, `about` keys in `src/i18n/locales/{en,fr,ar}.ts` (typed against `en`).
+- CSS for the new blocks in `src/styles/components.css` (logical properties only, existing tokens only; no new tokens).
+### Changed
+- `src/public/content.ts`: added pillar/principle/approach keys, `SERVICE_SLUGS`, `SECTOR_SERVICES`.
+- ROADMAP.md: Phase 3 status line.
+### Content integrity
+- ALL new marketing copy is DRAFT placeholder text needing owner review. It is marked in the UI (`DraftNotice` / `DraftBadge`, `data-placeholder="copy"` attribute) and disappears per service as soon as the owner publishes a service with a summary/description for that language. The About story is an explicit placeholder unless the public `about_text` setting (`{"ar","fr","en"}` JSON) exists for the language. No clients, testimonials, statistics, projects, results or contact details were added; the pages show no phone/email/WhatsApp.
+### Not changed (by design)
+- No migrations/schema, auth, RLS or storage changes; no new dependencies; Portfolio, Contact, Admin, CMS untouched (Home has no "featured projects" block: it depends on Phase 4).
+### Verification (executed)
+- `npm run typecheck` → passed. `npm run lint` → passed. `npm run build` → passed (main JS 302 kB / 95 kB gzip; lazy `data` chunk 221 kB / 57 kB gzip; CSS 13.7 kB). See HANDOFF.md for the runtime/axe results (243/243 jsdom checks, axe 0 violations on 12 page×language combinations) and what was NOT tested.
+
 ## [0.2.0] — 2026-12-20 — Phase 2 (Supabase Schema & Security)
 ### Added
 - `supabase/migrations/` (7 ordered files): tables `admin_users`, `site_settings`, `services`, `categories`, `projects`, `project_images`, `inquiries`; constraints, indexes, timestamps, multilingual jsonb validation; RLS on all tables; `is_admin()` (SECURITY DEFINER, fixed search_path); single-admin unique index; public views `public_projects` / `public_project_images`; storage buckets `project-media-public` / `project-media-private` + policies; structural seed (5 unpublished services, 2 empty contact settings).
