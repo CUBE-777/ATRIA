@@ -26,7 +26,7 @@ Acceptance: all pages in 3 languages, correct direction, no mixed language, a11y
 Depends: P2, P3. Scope: list, category filter, details page, image gallery, lazy loading, empty state when no projects.
 Acceptance: only published shown; unknown slug → 404 page; filter works in all languages; no fabricated content.
 
-## Phase 5 — Contact & Conversion
+## Phase 5 — Contact & Conversion — STATUS: IMPLEMENTED & tested in a real browser against a MOCKED Supabase (2026-12-21); NOT verified against a real Supabase project, so "submission tested end-to-end" is owner-pending (see HANDOFF)
 Depends: P1 (P2 for settings). Scope: contact form (validation, honeypot, states) storing to Supabase `inquiries` (decided), WhatsApp + email CTAs from settings, service inquiry pathway (service preselect), CTAs site-wide.
 Acceptance: submission tested end-to-end; hidden CTAs when settings empty; no invented contact data.
 
@@ -61,4 +61,4 @@ Acceptance: production build deployed, smoke test checklist executed and recorde
 8. Gray #94A3B8 fails contrast on white for text (see BRAND.md).
 9. Multi-account handoff: context loss → HANDOFF.md must stay accurate.
 10. Tagline translations (ar/fr) are proposals — owner review. 11. Phase 1 visuals were not checked in a real browser (see HANDOFF).
-12. Public-bucket copies stay URL-reachable until Phase 7 cleanup on unpublish. 13. Global inquiry flood guard (30/min) can be abused to block the form; add captcha/honeypot in Phase 5. 14. Supabase Security Advisor will flag the two intentional definer views.
+12. Public-bucket copies stay URL-reachable until Phase 7 cleanup on unpublish. 13. Global inquiry flood guard (30/min) can be abused to block the form. Phase 5 added a honeypot only (no client-side blocking, no new DB change): it does NOT stop a bot that posts straight to the REST API, so the flood-guard trade-off remains; a captcha/Edge Function stays a possible later hardening. 14. Supabase Security Advisor will flag the two intentional definer views.

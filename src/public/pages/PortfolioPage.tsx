@@ -1,9 +1,11 @@
+import { ROUTES, localePath } from '../../i18n/paths'
 import { useSearchParams } from 'react-router-dom'
 import { useI18n } from '../../i18n/I18nContext'
 import { useSeo } from '../../shared/hooks/useSeo'
 import { Container } from '../../shared/ui/Container'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { ErrorNotice, LoadingBlock } from '../../shared/ui/StatusNotice'
+import { CtaBand } from '../components/CtaBand'
 import { ProjectCard } from '../components/ProjectCard'
 import { useCategories, usePortfolio } from '../hooks/useRemoteData'
 import { buildCategoryFilters, buildProjectCards, filterCards, resolveFilter } from '../portfolio'
@@ -75,6 +77,12 @@ export function PortfolioPage() {
           )}
         </Container>
       </section>
+      <CtaBand
+        title={t.home.ctaBandTitle}
+        body={t.home.ctaBandBody}
+        to={localePath(lang, ROUTES.contact)}
+        label={t.home.ctaContact}
+      />
     </>
   )
 }

@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n/I18nContext'
 import { ROUTES, localePath } from '../../i18n/paths'
+import { contactRouteForService } from '../contact'
 import { ButtonLink } from '../../shared/ui/Button'
 import { DraftBadge } from '../../shared/ui/DraftNotice'
 import type { ServiceView } from '../services'
@@ -27,7 +28,7 @@ export function ServiceItem({ service }: { service: ServiceView }) {
             </ul>
           </>
         ) : null}
-        <ButtonLink to={localePath(lang, ROUTES.contact)} variant="ghost">
+        <ButtonLink to={localePath(lang, contactRouteForService(ROUTES.contact, service.slug))} variant="ghost">
           {t.common.discussService}
         </ButtonLink>
       </div>

@@ -6,7 +6,8 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 ## Current Status
 - Phase 0 (docs) COMPLETE · Phase 1 (foundation) COMPLETE · Phase 2 (Supabase schema & security) COMPLETE (2026-12-20) — verified on a LOCAL PostgreSQL, NOT on a real Supabase project · **Phase 3 (public pages) COMPLETE (2026-12-21) — all copy is DRAFT placeholder text awaiting owner review; visuals NOT checked in a real browser.**
 - **Phase 4 (Portfolio) IMPLEMENTED (2026-12-21)** — tested in real headless Chromium against a MOCKED Supabase; NOT against a real Supabase project. Do not treat "only published projects are visible" as verified until the owner does the real-project check below.
-- Next: Phase 5 — Contact & Conversion (Phase 4 done, pending owner verification).
+- **Phase 5 (Contact & Conversion) IMPLEMENTED (2026-12-21)** — tested in real headless Chromium against a MOCKED Supabase; NOT against a real Supabase project (see "Phase 5 — NOT Verified").
+- Next: Phase 6 — Admin Auth & Shell (do not start unless assigned). Owner first: Phase 4 + Phase 5 real-project checks below.
 
 ## Phase 2 — What Exists
 - `supabase/migrations/` — 7 ordered SQL files (see ARCHITECTURE.md §13). Tables: admin_users, site_settings, services, categories, projects, project_images, inquiries. RLS on all. `is_admin()` SECURITY DEFINER + fixed search_path. Single-admin unique index. Views `public_projects`, `public_project_images`. Buckets `project-media-public` / `project-media-private` + policies. Seed: 5 unpublished services (titles), 2 empty contact settings (`contact_whatsapp`, `contact_email` = JSON null). NO fake projects/clients/categories.
@@ -45,6 +46,40 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 - A 404 for unknown slugs is client-rendered (HTTP 200 from Netlify SPA fallback); proper status codes/prerender/sitemap stay Phase 9. Project pages have no `noindex` on 404.
 - No lightbox/zoom on gallery images (not requested).
 - Mutation/test harness is not wired into CI or `package.json`.
+
+## Phase 5 — What Exists
+- Files: `src/public/contact.ts` (pure: validation, honeypot test, service options, WhatsApp/email parsing), `src/public/components/{ContactForm,ContactChannels}.tsx`, `src/public/pages/ContactPage.tsx`, `src/public/hooks/useInquirySubmit.ts`, `sendInquiry` in `src/public/data.ts` (lazy), `ServiceView.slug` in `services.ts`, `ServiceItem.tsx` (links with `?service=`), `Footer.tsx` (channels), `PortfolioPage.tsx` (CtaBand), icons, `--color-error`, CSS "Phase 5", locales (`contact.*`, `seo.contact`, `common.opensInNewTab`), `tests/phase5/*`.
+- Form: name, email (required), phone (optional), service (optional, value = `services.slug` → `inquiries.service_key`), message. **No subject field**: `inquiries` has no such column and schema changes were out of scope. Limits mirror the DB CHECKs (name ≤200, email ≤254 + same regex, phone 5–30 of `0-9+()./- space`, message ≤5000).
+- Submit path: `useInquirySubmit` → `import('../data')` → `sendInquiry` → existing `submitInquiry` (insert only; no `.select()`; anon key only). Outcomes: `unavailable` (not configured / privileged key), `rateLimited` (P0001), `invalid` (23514), `network` (ApiError without code, or lazy chunk failed), `server`. Verified in the browser: request carries no `Prefer: return=representation` and no `select=` param.
+- Anti-spam: honeypot `website` only. Filled → validation still runs first, then fake success and NO request. No client-side rate limit (cannot block other visitors). Known limit: a bot posting directly to the REST API ignores the honeypot; the DB global flood guard (30/min) is unchanged and can still be exhausted by an attacker (Risk 13). A captcha/edge function would be the next step if spam appears.
+- Duplicate prevention: ref lock + disabled button; success stays locked until "send another".
+- Channels: from public settings `contact_whatsapp` / `contact_email` (JSON strings; format in SUPABASE_SETUP.md). Shown on Contact + footer only when valid. Footer now calls `useSettings()` on every page (one cached `site_settings` request when Supabase is configured; no request/chunk when it is not). Unconfigured build: Contact shows a translated "form not available" notice instead of a form.
+- Service pathway: `/:lang/contact?service=<slug>`; unknown → ignored; visitor choice wins; query survives language switch. Only the Services page cards link with a service (Home tiles/Solutions chips were left plain to avoid more CTAs).
+- CTAs reviewed: Home, Services, Solutions, About, Project details already had one closing `CtaBand`; Portfolio had none → added. Contact page has none (it is the destination). No other buttons added.
+- Bundle: main JS 328.80 kB / 102.64 kB gzip (+15.25 kB: form, translations); `data` chunk 222.63 kB (Supabase still lazy; verified no client code in the main bundle).
+
+## Phase 5 — Commands Executed and Actual Results (2026-12-21)
+- Baseline before changes: typecheck, lint, build passed (main JS 313.55 kB).
+- After: `npm run typecheck` → passed · `npm run lint` → passed · `npm run build` → passed (no warnings).
+- `tests/phase5/unit.mjs` → **61/61** (validation limits and formats, honeypot, WhatsApp/email parsing incl. injection and local-number rejection, service options/param).
+- `tests/phase5/run.mjs` (real Chromium 1243 via Playwright, production builds, MOCKED Supabase) → **461/461**: ar/fr/en × structure/labels/a11y wiring, RTL/LTR, validation + focus, success request shape, reset, double-submit bursts (same-tick and double Enter → exactly 1 request), honeypot, error mapping (invalid/rate-limited/server/aborted network; retry recovers), service pathway (click-through, bad params, language switch, DB-published service), CTA visibility matrix (both/none/only one/invalid/wrong types/settings request failing), unconfigured build, header/footer/CtaBand links, 375/768/1280 layout without overflow and with correct column order per direction, control size ≥44px/≥16px, reduced motion, axe (all rules incl. colour contrast) 0 violations on empty/error/success/network-error states, language purity, no console errors, only expected requests.
+- Existing `tests/phase4/run.mjs` re-run on the new build → **410/410** (Phase 4 intact).
+- Mutation check: 7 injected bugs (honeypot ignored, no in-flight guard, `?service=` ignored, local WhatsApp number accepted, `.select()` added to the insert, placeholder CTAs when empty, rate-limit mapping removed) → each made the suite fail (2, 2, 18, 4+1, 2, 28+10, 2 failing checks); source restored afterwards.
+- Screenshots of ar/fr/en (1280, 375, error/success/channels states) were generated and ar 1280 + en 375 inspected: one defect found and fixed (channel values aligned to the wrong side in RTL).
+
+## Phase 5 — NOT Verified (be honest)
+- **Real Supabase**: no inquiry was ever stored in a real project. The mock returns PostgREST-shaped errors written from documentation (P0001 → HTTP 400, 23514 → 400, 500, aborted fetch); real error bodies/CORS were not seen. In particular, the classification "network = ApiError with empty code" was confirmed only against an aborted request in Chromium with the installed supabase-js. Owner check: SUPABASE_SETUP.md "Contact settings and inquiry check".
+- Phase 2 SQL/API suites (81 + 30) were NOT re-run (no PostgreSQL/PostgREST here); Phase 5 changed no SQL. `supabase/tests/api` was not extended.
+- Real devices, Safari/Firefox, screen readers, keyboard-only sessions beyond Tab-order/Enter checks, Lighthouse. Phase 1/3 jsdom scripts (scratch, never committed) were not re-run; only Phase 4's committed suite was.
+- Arabic/French wording of the new strings is assistant-written (owner/native review advised). The success text promises no response time.
+- The test harness is not wired into CI or `package.json`.
+- Honeypot field name `website` might be auto-filled by an unusual password manager/extension (a real visitor would then see success but send nothing). Not observed; rename in `ContactForm.tsx` if reports appear.
+
+## Phase 5 — Owner actions
+1. Set `contact_whatsapp` and `contact_email` in `site_settings` (SUPABASE_SETUP.md) or leave empty to keep the CTAs hidden.
+2. Run the real end-to-end check (send one inquiry; confirm the row; confirm anon cannot read `inquiries`) and record the result here.
+3. Confirm the production Netlify env has `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`; otherwise the Contact page shows "not available".
+4. Review ar/fr copy under `contact.*`.
 
 ## Phase 3 — Commands Executed and Actual Results (2026-12-21)
 - `npm ci`, then baseline before changes: `typecheck`, `lint`, `build` → all passed.
@@ -90,8 +125,8 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 ## Hard Constraints (unchanged)
 Arabic default; real portfolio content only; never invent contact data/clients/projects; no service-role key in frontend/repo; RLS on all tables; minimal dependencies; free-tier compatible; never claim a test passed unless executed; do only your phase; update HANDOFF.md + CHANGELOG.md.
 
-## EXACT NEXT STEP (after Phase 4)
-Owner: verify Phase 4 on the real Supabase project (checklist under "Phase 4 — NOT Verified"), then review ar/fr wording of the new labels. Then start **Phase 5 — Contact & Conversion** (do not start Phase 6+ unless assigned). Everything below is the pre-Phase-4 step list, kept for the owner items still open.
+## EXACT NEXT STEP (after Phase 5)
+Owner: complete the Phase 5 owner actions above, then verify Phase 4 on the real Supabase project (checklist under "Phase 4 — NOT Verified"), then review ar/fr wording of the new labels. Then start **Phase 6 — Admin Auth & Shell** (needs P2 only; do not start unless assigned). Everything below is the pre-Phase-4 step list, kept for the owner items still open.
 
 ## (Previous) STEP
 1. Owner: (a) complete SUPABASE_SETUP.md on a real project and record the real results here; (b) review/replace the DRAFT ar/fr/en copy from Phase 3 (search `data-placeholder` / the `*.details` and `about` keys) and supply the studio story (About) — either in `src/i18n/locales/*.ts` or later via the `about_text` setting / `services` rows; (c) open the four pages in a real browser at three widths and report visual issues.

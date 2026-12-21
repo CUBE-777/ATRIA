@@ -37,6 +37,7 @@ Rules: clear space ≥ height of the monogram's crossbar zone (≈ 0.5× mark he
 | `--color-text-muted` | #475569 | Secondary text on light backgrounds (≈7.5:1 on white) |
 | `--color-border` | #E2E8F0 | Hairline borders on light |
 | `--color-surface` | #F8FAFC | Subtle hover/surface on light |
+| `--color-error` | #B91C1C | Form validation text/border on light backgrounds (≈6.5:1 on white; added in Phase 5) |
 New derived tokens must be added here before use.
 
 ## Tagline Translations (OWNER REVIEW NEEDED)

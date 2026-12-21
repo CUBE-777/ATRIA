@@ -11,6 +11,7 @@
   --color-text-muted: #475569; /* secondary text on light (7.5:1 on white) */
   --color-border: #e2e8f0;
   --color-surface: #f8fafc;
+  --color-error: #b91c1c; /* form errors on light backgrounds (6.5:1 on white) */
 
   /* Semantic */
   --color-bg: var(--color-white);

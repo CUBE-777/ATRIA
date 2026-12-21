@@ -59,3 +59,15 @@ All requests need headers `apikey: $ANON` and `Authorization: Bearer $ANON`. Als
 
 ## 9. Regenerating types
 `database.types.ts` is hand-maintained. After linking a project you may run `supabase gen types typescript --linked` and merge, keeping the `I18nText`/`I18nList` refinements and non-null view columns.
+
+
+## Contact settings and inquiry check (Phase 5, owner steps)
+The Contact page reads two PUBLIC rows of `site_settings` (seeded as JSON `null`, so no CTA is shown until you set them; the Phase 8 admin will edit them, until then use the SQL editor):
+- `contact_whatsapp` — a JSON **string** with the number in international format, e.g. `"+212 6 12 34 56 78"` (also accepted: `"00212…"`, digits only). A number without country code (`"0612…"`) is deliberately ignored.
+- `contact_email` — a JSON string, e.g. `"hello@your-domain.tld"`.
+Example (replace with YOUR real values; nothing is invented in the repo):
+```sql
+update public.site_settings set value = to_jsonb('+212 6 00 00 00 00'::text) where key = 'contact_whatsapp';
+update public.site_settings set value = to_jsonb('you@your-domain.tld'::text) where key = 'contact_email';
+```
+End-to-end check on the REAL project (not yet done): open `/fr/contact?service=web-ecommerce`, send a message, then in the dashboard Table Editor confirm one `inquiries` row (`service_key = web-ecommerce`, `lang = fr`, `status = new`). Confirm the form shows no error and that the anon key cannot read `inquiries` (`select * from inquiries` as anon → permission denied).

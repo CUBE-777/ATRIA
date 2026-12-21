@@ -21,6 +21,7 @@ export const en = {
     discussService: 'Talk to us about this service',
     relevantServices: 'Relevant services',
     includesHeading: 'May include',
+    opensInNewTab: 'Opens in a new tab',
   },
   seo: {
     home: {
@@ -45,6 +46,10 @@ export const en = {
     portfolio: {
       title: 'Portfolio: Selected Projects | ATRIA',
       description: 'Browse the projects published by the ATRIA studio and filter them by category.',
+    },
+    contact: {
+      title: 'Contact | ATRIA',
+      description: 'Contact the ATRIA studio and tell us about your project.',
     },
   },
   nav: {
@@ -192,7 +197,51 @@ export const en = {
   },
   contact: {
     title: 'Contact',
-    intro: 'Contact options and the inquiry form will be added in a later phase.',
+    intro: 'Tell us about your business and what you need. Send a message and we will get back to you.',
+    formHeading: 'Send us a message',
+    channelsHeading: 'Other ways to reach us',
+    channelsIntro: 'Prefer to write directly? Use one of these options.',
+    fields: {
+      name: 'Full name',
+      email: 'Email address',
+      phone: 'Phone number',
+      service: 'Service',
+      message: 'Message',
+    },
+    optional: 'optional',
+    servicePlaceholder: 'Not sure yet',
+    honeypotLabel: 'Leave this field empty',
+    submit: 'Send message',
+    sending: 'Sending…',
+    errors: {
+      nameRequired: 'Please enter your full name.',
+      nameTooLong: 'Your name is too long (200 characters maximum).',
+      emailRequired: 'Please enter your email address.',
+      emailInvalid: 'Please enter a valid email address, for example name@example.com.',
+      phoneInvalid: 'Please enter a valid phone number (digits, spaces and + ( ) . / - only).',
+      messageRequired: 'Please write a message.',
+      messageTooLong: 'Your message is too long (5,000 characters maximum).',
+    },
+    submitError: {
+      title: 'Your message was not sent',
+      network: 'We could not reach the server. Check your connection and try again.',
+      server: 'Something went wrong on our side. Please try again in a moment.',
+      rateLimited: 'We are receiving many messages right now. Please try again in a minute.',
+      invalid: 'Some of the information was not accepted. Please check the fields and try again.',
+      unavailable: 'The form is not available at the moment. Please try again later.',
+      alternatives: 'You can also contact us with the options on this page.',
+    },
+    success: {
+      title: 'Message sent',
+      body: 'Thank you. We have received your message and will get back to you.',
+      another: 'Send another message',
+    },
+    unavailable: {
+      title: 'The contact form is not available',
+      body: 'This version of the site is not connected to the inquiry service yet. Please try again later.',
+    },
+    whatsappLabel: 'WhatsApp',
+    emailLabel: 'Email',
   },
   notFound: {
     title: 'Page not found',

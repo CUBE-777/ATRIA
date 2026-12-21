@@ -53,3 +53,29 @@ export function ExternalIcon() {
     </svg>
   )
 }
+
+/** Chat bubble used for WhatsApp (generic glyph, not the WhatsApp logo). */
+export function ChatIcon() {
+  return (
+    <svg {...base}>
+      <path d="M21 12a8 8 0 0 1-11.9 7L4 20.5l1.5-4.8A8 8 0 1 1 21 12z" />
+    </svg>
+  )
+}
+
+export function MailIcon() {
+  return (
+    <svg {...base}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </svg>
+  )
+}
+
+export function CheckIcon() {
+  return (
+    <svg {...base}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}

@@ -25,6 +25,7 @@ export const fr: Translations = {
     discussService: 'Parlons de ce service',
     relevantServices: 'Services concernés',
     includesHeading: 'Peut inclure',
+    opensInNewTab: 'S’ouvre dans un nouvel onglet',
   },
   seo: {
     home: {
@@ -49,6 +50,10 @@ export const fr: Translations = {
     portfolio: {
       title: 'Portfolio : projets sélectionnés | ATRIA',
       description: 'Parcourez les projets publiés par le studio ATRIA et filtrez-les par catégorie.',
+    },
+    contact: {
+      title: 'Contact | ATRIA',
+      description: 'Contactez le studio ATRIA et parlez-nous de votre projet.',
     },
   },
   nav: {
@@ -223,7 +228,51 @@ export const fr: Translations = {
   },
   contact: {
     title: 'Contact',
-    intro: 'Les moyens de contact et le formulaire de demande seront ajoutés dans une phase ultérieure.',
+    intro: 'Parlez-nous de votre activité et de ce dont vous avez besoin. Envoyez un message et nous vous répondrons.',
+    formHeading: 'Envoyez-nous un message',
+    channelsHeading: 'Autres moyens de nous joindre',
+    channelsIntro: 'Vous préférez écrire directement ? Utilisez l’une de ces options.',
+    fields: {
+      name: 'Nom complet',
+      email: 'Adresse e-mail',
+      phone: 'Numéro de téléphone',
+      service: 'Service',
+      message: 'Message',
+    },
+    optional: 'facultatif',
+    servicePlaceholder: 'Je ne sais pas encore',
+    honeypotLabel: 'Laissez ce champ vide',
+    submit: 'Envoyer le message',
+    sending: 'Envoi en cours…',
+    errors: {
+      nameRequired: 'Veuillez saisir votre nom complet.',
+      nameTooLong: 'Votre nom est trop long (200 caractères maximum).',
+      emailRequired: 'Veuillez saisir votre adresse e-mail.',
+      emailInvalid: 'Veuillez saisir une adresse e-mail valide, par exemple nom@exemple.com.',
+      phoneInvalid: 'Veuillez saisir un numéro de téléphone valide (chiffres, espaces et + ( ) . / - uniquement).',
+      messageRequired: 'Veuillez écrire un message.',
+      messageTooLong: 'Votre message est trop long (5 000 caractères maximum).',
+    },
+    submitError: {
+      title: 'Votre message n’a pas été envoyé',
+      network: 'Nous n’avons pas pu joindre le serveur. Vérifiez votre connexion et réessayez.',
+      server: 'Un problème est survenu de notre côté. Veuillez réessayer dans un instant.',
+      rateLimited: 'Nous recevons beaucoup de messages en ce moment. Veuillez réessayer dans une minute.',
+      invalid: 'Certaines informations n’ont pas été acceptées. Vérifiez les champs et réessayez.',
+      unavailable: 'Le formulaire n’est pas disponible pour le moment. Veuillez réessayer plus tard.',
+      alternatives: 'Vous pouvez aussi nous contacter avec les options de cette page.',
+    },
+    success: {
+      title: 'Message envoyé',
+      body: 'Merci. Nous avons bien reçu votre message et nous vous répondrons.',
+      another: 'Envoyer un autre message',
+    },
+    unavailable: {
+      title: 'Le formulaire de contact n’est pas disponible',
+      body: 'Cette version du site n’est pas encore connectée au service de demandes. Veuillez réessayer plus tard.',
+    },
+    whatsappLabel: 'WhatsApp',
+    emailLabel: 'E-mail',
   },
   notFound: {
     title: 'Page introuvable',

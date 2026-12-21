@@ -7,6 +7,8 @@ import { SERVICE_KEYS, SERVICE_SLUGS, type ServiceKey } from './content'
 /** A service as displayed on the public pages (database copy when available, else default copy). */
 export interface ServiceView {
   id: string
+  /** `services.slug`: used for the inquiry pathway (`?service=`) and stored as `inquiries.service_key`. */
+  slug: string
   key: ServiceKey | null
   title: string
   summary: string
@@ -32,6 +34,7 @@ export function buildServices(lang: Lang, t: Translations, rows: PublicService[]
     const hasOwnerCopy = summary !== null || description !== null
     return {
       id: key,
+      slug: SERVICE_SLUGS[key],
       key,
       title: (row && localize(row.title, lang)) ?? t.serviceNames[key],
       summary: summary ?? (hasOwnerCopy ? '' : details.summary),
@@ -50,6 +53,7 @@ export function buildServices(lang: Lang, t: Translations, rows: PublicService[]
       return [
         {
           id: row.slug,
+          slug: row.slug,
           key: null,
           title,
           summary: localize(row.summary, lang) ?? '',

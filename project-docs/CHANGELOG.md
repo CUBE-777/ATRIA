@@ -4,6 +4,28 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-21 — Phase 5 (Contact & Conversion)
+### Added
+- Contact page (`ContactPage.tsx`) with a real form (`components/ContactForm.tsx`): full name, email, phone (optional), service (optional), message; client validation mirroring the `inquiries` constraints; per-field translated errors (`aria-invalid`/`aria-describedby`, focus moves to the first invalid field); sending / success / error states; success panel receives focus; "send another message" resets.
+- Duplicate-submit guard (`hooks/useInquirySubmit.ts`): ref lock (works within the same tick, not only via the disabled button); success stays locked until reset; failures unlock for retry.
+- Honeypot field `website` (off-screen, `aria-hidden`, `tabindex=-1`, `autocomplete=off`). When filled the visitor sees the normal success message but NOTHING is sent. No timers, no client-side rate limit, no external service, no dependency.
+- Supabase integration through the EXISTING `submitInquiry` (insert only, no `.select()`), reached via the lazy `data` chunk: `sendInquiry()` in `src/public/data.ts` classifies the outcome (`unavailable` / `rateLimited` P0001 / `invalid` 23514 / `network` / `server`) so the form shows a specific translated message. `submitInquiry`/`errors.ts` were NOT changed.
+- WhatsApp + email CTAs (`components/ContactChannels.tsx`, `contact.ts#readContactChannels`) from the existing public settings `contact_whatsapp` / `contact_email`; shown on the Contact page and in the footer; each is hidden when its setting is empty/invalid. WhatsApp → `https://wa.me/<digits>` (international digits only; local numbers without country code are rejected), `target=_blank rel="noopener noreferrer"`; email → `mailto:` (addresses containing `? & # , ; % < > " '` are rejected).
+- Service inquiry pathway: `?service=<services.slug>` preselects the service (value = slug = `inquiries.service_key`); unknown values are ignored; the visitor's own choice wins; the query survives the language switcher; DB-published extra services are offered too. Service cards on `/services` now link to `/:lang/contact?service=<slug>`.
+- Site-wide: Portfolio page gained the existing `CtaBand` (it was the only public page without a closing CTA). Contact page has no extra CTA band.
+- `ServiceView.slug`; icons `ChatIcon`, `MailIcon`, `CheckIcon`; token `--color-error` (#B91C1C, documented in BRAND.md); CSS block "Phase 5" in `components.css` (logical properties only).
+- Translations ar/fr/en: `contact.*` (form, errors, states, channels), `seo.contact`, `common.opensInNewTab`. `PlaceholderNotice` is no longer used by Contact.
+- Tests: `tests/phase5/` (unit.mjs, run.mjs, mock.mjs, README.md); nothing added to package.json.
+### Decisions
+- **No "subject" field**: the `inquiries` table has no subject column and migrations were out of scope; the service select + message cover the purpose.
+- Email is required by the form (DB requires email OR phone; phone stays optional).
+- When Supabase is not configured the form is replaced by a translated notice instead of a form that cannot send.
+### Not changed
+- No migrations, RLS, grants, storage, auth, dependencies, Admin, Phase 6+.
+### Verification (executed)
+- `npm run typecheck`, `npm run lint`, `npm run build` → passed (main JS 328.80 kB / 102.64 kB gzip, was 313.55; lazy `data` chunk 222.63 kB, unchanged in size class; CSS 19.23 kB). The main bundle contains no Supabase/PostgREST client code (checked in the test run).
+- `tests/phase5/unit.mjs` → 61/61. `tests/phase5/run.mjs` (real Chromium, MOCKED Supabase) → 461/461 (see HANDOFF). Mutation check: 7 injected bugs, all detected.
+
 ## [0.4.0] — 2026-12-21 — Phase 4 (Portfolio)
 ### Added
 - Portfolio page (`PortfolioPage.tsx`): published projects as cards (cover, category, title, clamped description), category filter (All + categories that have a visible project and a name in the current language; state in `?category=slug`, kept across language switches; unknown/empty slug → All), loading skeleton, empty, error + Retry states. Categories failing to load only hides the filter.

@@ -4,6 +4,7 @@
  * only when Supabase is configured.
  */
 import {
+  ApiError,
   getCategories,
   getImagesForProjects,
   getProjectImages,
@@ -12,9 +13,12 @@ import {
   getPublishedProjects,
   getPublishedServices,
   publicImageUrl,
+  submitInquiry,
   type PublicProjectImage,
 } from '../lib/api'
-import { isSupabaseConfigured } from '../lib/supabase/client'
+import { isSupabaseConfigured, SupabaseConfigError } from '../lib/supabase/client'
+import type { Lang } from '../i18n/config'
+import type { SubmitResult } from './contact'
 import type { PortfolioData, ProjectDetailData, ProjectImage } from './portfolio'
 
 /** true = configured; false = not configured; throws SupabaseConfigError for a privileged key. */
@@ -48,4 +52,46 @@ export async function fetchProjectDetail(slug: string): Promise<ProjectDetailDat
   if (!project) return null
   const images = await getProjectImages(project.id)
   return { project, images: images.map(toImage) }
+}
+
+export interface InquiryPayload {
+  name: string
+  email: string
+  phone: string
+  serviceKey: string
+  message: string
+  lang: Lang
+}
+
+/**
+ * Stores a contact inquiry through the existing `submitInquiry` (insert-only, no `.select()`).
+ * Never throws: the outcome is classified so the form can show a specific, translated message.
+ *   - 'unavailable': Supabase not configured (or a privileged key was supplied)
+ *   - 'rateLimited': the database flood guard fired (P0001)
+ *   - 'invalid': a database constraint rejected the data (23514)
+ *   - 'network': the request never reached the server (no PostgREST code)
+ *   - 'server': any other API error
+ */
+export async function sendInquiry(payload: InquiryPayload): Promise<SubmitResult> {
+  try {
+    if (!isSupabaseConfigured()) return { ok: false, reason: 'unavailable' }
+    await submitInquiry({
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      serviceKey: payload.serviceKey,
+      message: payload.message,
+      lang: payload.lang,
+    })
+    return { ok: true }
+  } catch (error) {
+    if (error instanceof SupabaseConfigError) return { ok: false, reason: 'unavailable' }
+    if (error instanceof ApiError) {
+      if (error.isRateLimited) return { ok: false, reason: 'rateLimited' }
+      if (error.isValidation) return { ok: false, reason: 'invalid' }
+      if (!error.code) return { ok: false, reason: 'network' }
+      return { ok: false, reason: 'server' }
+    }
+    return { ok: false, reason: 'network' }
+  }
 }
