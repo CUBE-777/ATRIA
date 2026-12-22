@@ -279,7 +279,6 @@ export const fr: Translations = {
     body: 'La page que vous recherchez n’existe pas.',
     home: 'Retour à l’accueil',
   },
-  admin: { title: 'Administration', body: 'Cet espace est réservé à une phase ultérieure.' },
   serviceNames: {
     design: 'Design et identité visuelle',
     printing: 'Solutions d’impression',

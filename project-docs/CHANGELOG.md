@@ -4,6 +4,36 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-22 — Phase 6 (Admin Authentication & Dashboard Shell)
+### Added
+- **Admin login** `/admin/login` (email + password, Supabase Auth, anon key only). Client validation, translated errors (`invalid` / `rateLimited` / `network` / `server`), identical message for unknown email and wrong password, password field cleared after a failure, double-submit safe, busy state announced (`aria-busy`). No registration, no password-reset, no magic link: the app never calls `signUp`/OTP/OAuth.
+- **Admin authorization** (`src/lib/auth/admin.ts`): access is granted only when (1) the Auth server confirms the session (`auth.getUser()`, not just the locally stored token) AND (2) the existing `is_admin()` RPC returns the literal `true`. A non-admin session is cleared from the browser and explained on the login page; a failed check (network/5xx) shows a "could not verify" screen with Retry / Sign out and grants nothing.
+- **Session handling** (`src/admin/auth/AuthProvider.tsx`): restore from supabase-js storage, automatic refresh, re-verification on every access-token change and whenever the tab becomes visible again, "session expired" notice when a session dies while in the admin, cross-tab sign-out. Verification is bound to the access token it was made for (no stale grants).
+- **Logout**: server-side revoke of all sessions (`signOut()` global scope), falling back to a local sign-out when the server is unreachable; "signed out" notice; Back button cannot reveal the dashboard.
+- **Guard** `RequireAdmin` on all `/admin/*` routes except the login page; unauthenticated users → `/admin/login` (post-login redirect only to validated `/admin…` paths, `safeAdminPath`).
+- **Dashboard shell** (`src/admin/layout/AdminLayout.tsx`): sidebar (off-canvas drawer < 64em with focus management, Escape, backdrop, closes on navigation/Back), header with signed-in email, logout, language switcher and "view website", dashboard home (welcome text + "planned sections", **no statistics or business data**), placeholder pages `/admin/portfolio` (Phase 7) and `/admin/content` (Phase 8) with no functionality, in-shell 404.
+- **i18n**: ar (RTL) / fr / en (LTR). Admin strings live in `src/admin/i18n/*` (lazy chunk) so the public main bundle does not grow; the existing `I18nProvider`, `usePageTitle`, `Button`, `Logo`, tokens and form classes are reused. Language is a stored preference (`atria.admin.lang`, falls back to the public-site choice, then Arabic).
+- Admin is a separate lazy chunk with its own CSS (`AdminApp-*.js` 20.3 kB / 6.97 kB gzip, `AdminApp-*.css` 5.7 kB); `<meta name="robots" content="noindex, nofollow">` while inside the admin.
+- Tests: `tests/phase6/` (unit.mjs, run.mjs, mock.mjs, README.md) and `supabase/tests/api/admin_auth.test.ts` (wired into `run_api.sh`). Nothing added to package.json.
+### Changed
+- `src/app/AppRoutes.tsx`: `/admin/*` is lazy-loaded and is matched BEFORE the public route tree (see Fixed). `AdminReserved.tsx` removed (replaced by the real area).
+- `src/lib/supabase/client.ts`: client created with `auth.detectSessionInUrl: false` (no OAuth/magic-link flow, so tokens in the URL are never trusted). No other client change.
+- `src/i18n/locales/{ar,fr,en}.ts`: removed the two unused placeholder keys `admin.title/body`.
+- Build output: the Supabase client moved from the `data` chunk into a shared `client-*.js` chunk (used by `data` and the admin chunk). Main JS 328.80 → 328.88 kB (the only addition is the route check); main CSS unchanged (19.25 kB).
+- `tests/phase5/run.mjs`: one assertion updated to look for the Supabase client in the `data` + `client` chunks (test-only change; Phase 5 behaviour unchanged).
+### Fixed
+- Routing hazard found by the Phase 6 tests: React Router ranks `/:lang/portfolio` above `/admin/*`, so `/admin/portfolio` (and `/admin/contact`, `/admin/services`…) would have been captured by the public language route and redirected to `/ar`. Admin paths are now checked before the public route tree.
+### Security
+- No `service_role`/secret key anywhere in the frontend (build scan in tests); only the anon key + the user's own JWT. No migrations, no RLS/grant change, no new dependency. The UI guard is a convenience; the boundary is `is_admin()` + RLS (verified on real PostgreSQL).
+### Not changed
+- Public website, Phase 2 schema, Phases 7–10.
+### Verification (executed 2026-12-22)
+- `npm run typecheck` / `npm run lint` / `npm run build` → passed.
+- MOCKED: `tests/phase6/unit.mjs` → 56/56 · `tests/phase6/run.mjs` (real headless Chromium 158, production builds, MOCKED Supabase Auth) → 353/353 (ar/fr/en). Mutation check: 5 injected security bugs (guard open when signed out, `is_admin` result ignored, logout not signing out, verification not bound to token, local session trusted without Auth server) → all caught.
+- REAL local PostgreSQL 16 + PostgREST 12.2.3 (Supabase STUB, no real Supabase): `supabase/tests/run_local.sh` → 81/81 · `supabase/tests/api/run_api.sh` → 30/30 + new admin_auth 20/20.
+- Regression: Phase 4 `run.mjs` 410/410 · Phase 5 `unit.mjs` 61/61, `run.mjs` 461/461.
+- NOT executed: anything against a real Supabase project.
+
 ## [0.5.0] — 2026-12-21 — Phase 5 (Contact & Conversion)
 ### Added
 - Contact page (`ContactPage.tsx`) with a real form (`components/ContactForm.tsx`): full name, email, phone (optional), service (optional), message; client validation mirroring the `inquiries` constraints; per-field translated errors (`aria-invalid`/`aria-describedby`, focus moves to the first invalid field); sending / success / error states; success panel receives focus; "send another message" resets.

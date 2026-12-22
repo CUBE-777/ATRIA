@@ -34,3 +34,5 @@ PGRST_DB_URI="postgres://authenticator:authpw@localhost:5432/${DB}" PGRST_DB_SCH
 PID=$!; trap 'kill $PID 2>/dev/null || true' EXIT
 for _ in $(seq 1 30); do curl -s -o /dev/null http://localhost:3111/ && break; sleep 1; done
 JWT_SECRET="$SECRET" npx tsx --tsconfig supabase/tests/api/tsconfig.json supabase/tests/api/api.test.ts
+# Phase 6: admin authorization (is_admin(), RLS on admin_users, rejected JWTs). Auth endpoint is a local stand-in.
+JWT_SECRET="$SECRET" npx tsx --tsconfig supabase/tests/api/tsconfig.json supabase/tests/api/admin_auth.test.ts

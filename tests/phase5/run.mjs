@@ -100,7 +100,8 @@ const close = (s) => s.context.close()
 {
   const assets = fs.readdirSync(path.join(DIST_MOCK, 'assets'))
   const main = fs.readFileSync(path.join(DIST_MOCK, 'assets', assets.find((f) => /^index-.*\.js$/.test(f))), 'utf8')
-  const data = fs.readFileSync(path.join(DIST_MOCK, 'assets', assets.find((f) => /^data-.*\.js$/.test(f))), 'utf8')
+  // Phase 6: the Supabase client moved into a shared `client-*.js` chunk (used by both `data` and the admin chunk).
+  const data = assets.filter((f) => /^(data|client)-.*\.js$/.test(f)).map((f) => fs.readFileSync(path.join(DIST_MOCK, 'assets', f), 'utf8')).join('\n')
   check('lazy: main bundle has no PostgREST/Supabase client code', !/supabase-js|x-client-info|postgrest|rest\/v1/i.test(main))
   check('lazy: data chunk holds the Supabase client and the inquiries insert', /supabase-js|x-client-info/i.test(data) && data.includes('inquiries'))
   const everything = assets.filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(DIST_MOCK, 'assets', f), 'utf8')).join('\n')

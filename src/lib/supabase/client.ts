@@ -60,7 +60,8 @@ export function readSupabaseConfig(
 }
 
 export function createAtriaClient(config: SupabaseConfig): AtriaSupabase {
-  return createClient<Database>(config.url, config.anonKey)
+  // detectSessionInUrl is off: the app has no OAuth/magic-link flow, so tokens in the URL are never trusted.
+  return createClient<Database>(config.url, config.anonKey, { auth: { detectSessionInUrl: false } })
 }
 
 let singleton: AtriaSupabase | null = null

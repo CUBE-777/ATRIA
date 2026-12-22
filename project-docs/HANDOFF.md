@@ -7,7 +7,8 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 - Phase 0 (docs) COMPLETE · Phase 1 (foundation) COMPLETE · Phase 2 (Supabase schema & security) COMPLETE (2026-12-20) — verified on a LOCAL PostgreSQL, NOT on a real Supabase project · **Phase 3 (public pages) COMPLETE (2026-12-21) — all copy is DRAFT placeholder text awaiting owner review; visuals NOT checked in a real browser.**
 - **Phase 4 (Portfolio) IMPLEMENTED (2026-12-21)** — tested in real headless Chromium against a MOCKED Supabase; NOT against a real Supabase project. Do not treat "only published projects are visible" as verified until the owner does the real-project check below.
 - **Phase 5 (Contact & Conversion) IMPLEMENTED (2026-12-21)** — tested in real headless Chromium against a MOCKED Supabase; NOT against a real Supabase project (see "Phase 5 — NOT Verified").
-- Next: Phase 6 — Admin Auth & Shell (do not start unless assigned). Owner first: Phase 4 + Phase 5 real-project checks below.
+- **Phase 6 (Admin Auth & Shell) IMPLEMENTED (2026-12-22)** — tested in real headless Chromium against a MOCKED Supabase Auth, and `is_admin()`/RLS tested on a real LOCAL PostgreSQL + PostgREST; NOT verified against a real Supabase project (see "Phase 6 — NOT Verified").
+- Next: Phase 7 — Admin: Portfolio CMS (do not start unless assigned). Owner first: the real-project checks for Phases 4, 5 and 6.
 
 ## Phase 2 — What Exists
 - `supabase/migrations/` — 7 ordered SQL files (see ARCHITECTURE.md §13). Tables: admin_users, site_settings, services, categories, projects, project_images, inquiries. RLS on all. `is_admin()` SECURITY DEFINER + fixed search_path. Single-admin unique index. Views `public_projects`, `public_project_images`. Buckets `project-media-public` / `project-media-private` + policies. Seed: 5 unpublished services (titles), 2 empty contact settings (`contact_whatsapp`, `contact_email` = JSON null). NO fake projects/clients/categories.
@@ -46,6 +47,37 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 - A 404 for unknown slugs is client-rendered (HTTP 200 from Netlify SPA fallback); proper status codes/prerender/sitemap stay Phase 9. Project pages have no `noindex` on 404.
 - No lightbox/zoom on gallery images (not requested).
 - Mutation/test harness is not wired into CI or `package.json`.
+
+## Phase 6 — What Exists
+- Routes: `/admin/login`; guarded `/admin` (dashboard), `/admin/portfolio` (placeholder, Phase 7), `/admin/content` (placeholder, Phase 8), any other `/admin/*` → in-shell 404. No register/reset/invite routes. `AppRoutes.tsx` checks `/admin` BEFORE the public tree (otherwise `/:lang/portfolio` would capture `/admin/portfolio`) and lazy-loads `src/admin/AdminApp.tsx` (own JS + CSS chunk).
+- Auth: `src/lib/auth/admin.ts` (`signInWithPassword`, `verifyAdmin`, sign-out helpers; client injected), `src/admin/auth/{AuthContext.ts,AuthProvider.tsx,RequireAdmin.tsx}`. Access = Auth server confirms the user (`getUser`) AND `rpc('is_admin') === true`. Verification is keyed to the access token; re-run on refresh and when the tab becomes visible again. `not_admin`/`expired` → local sign-out + notice on the login page; check failure → "could not verify" screen (never access).
+- UI: `src/admin/layout/AdminLayout.tsx` (sidebar/drawer, header), `pages/{LoginPage,DashboardPage,ComingSoonPage,AdminNotFoundPage}.tsx`, `admin.css`, `i18n/{en,fr,ar}.ts` + `useAdminT()`. Language: `AdminLangProvider` (stored `atria.admin.lang`).
+- Supabase client: `detectSessionInUrl:false`. Session tokens are kept by supabase-js in `localStorage` (key `sb-<ref>-auth-token`).
+- Tests: `tests/phase6/` (README explains what is mocked vs real) and `supabase/tests/api/admin_auth.test.ts`.
+
+## Phase 6 — Commands Executed and Actual Results (2026-12-22)
+- Baseline before changes: typecheck, lint, build passed (main JS 328.80 kB, main CSS 19.25 kB).
+- After: typecheck, lint, build → passed. Main JS 328.88 kB, main CSS 19.25 kB (unchanged); `AdminApp` chunk 20.30 kB JS (6.97 kB gzip) + 5.68 kB CSS; shared `client` chunk 220.24 kB (the Supabase client, previously inside `data`).
+- **MOCKED** `tests/phase6/unit.mjs` → 56/56 (fake clients; outcome mapping, `safeAdminPath`).
+- **MOCKED** `tests/phase6/run.mjs` (Chromium 158 from `@sparticuz/chromium`, production builds, mocked Supabase Auth) → **353/353**: unauthenticated guard on 7 URLs; empty/invalid-format/wrong-password/unknown-email/429/500/network login; success request shape (anon key only, `is_admin` called with the user token); persistence + restore on reload + second tab; near-expired token refresh; revoked session at start and mid-session; admin right removed mid-session; non-admin (fresh login and stored session); forged and tampered stored sessions; corrupted storage; verify failures (rpc/getUser 500 + network) with Retry; logout (global revoke, offline logout, other tab, Back button); unconfigured build; public site unaffected and never loading the admin chunk; ar/fr/en direction/copy/language purity; RTL/LTR sidebar placement; 375/768/1280 no overflow; drawer behaviour; axe 0 violations on all screens; no digits/stat elements in the dashboard; whole-run request audit (no sign-up/OTP/service-key/table access).
+- **Mutation check** (5 injected bugs, each caught): guard open when signed out; `is_admin` result ignored; logout not signing out; verification not bound to token; local session trusted without `getUser`.
+- **REAL local PostgreSQL 16.16 + PostgREST 12.2.3 + Phase 2 migrations + Supabase STUB (not a real Supabase project)**: `supabase/tests/run_local.sh` → 81/81; `supabase/tests/api/run_api.sh` → 30/30 and `admin_auth.test.ts` 20/20 (real `is_admin()` for admin/non-admin/anon; RLS on `admin_users`/`projects`/`inquiries`; no self-promotion; PostgREST rejects expired, wrong-secret, `alg=none` and forged `service_role` JWTs; the Auth `/user` endpoint there is a local stand-in).
+- Regression on the new build: Phase 4 `run.mjs` 410/410 · Phase 5 `unit.mjs` 61/61 · `run.mjs` 461/461 (one assertion updated for the new chunk layout).
+- Screenshots of ar/en login, dashboard (1280/768) and the 375 drawer were generated for the review loop.
+
+## Phase 6 — NOT Verified (be honest)
+- **Real Supabase project**: no sign-in, refresh, logout or `is_admin()` call was ever made against a real project. The mock's GoTrue/PostgREST responses are written from documentation (`invalid_credentials` 400, `over_request_rate_limit` 429, `bad_jwt` 401, `session_not_found` 403, `PGRST301` 401), not captured from a real server; real CORS, real token lifetimes and the real `signOut` behaviour were not exercised.
+- supabase-js behaviours the UI depends on (refresh failure removing the session, global sign-out revoking refresh tokens, cross-tab storage events) were exercised only against the mock and the installed library version.
+- Only Chromium was used (Chromium 158 build from an npm package); no Firefox/Safari, real phones, screen readers or Lighthouse. Arabic/French admin wording is assistant-written (native review advised).
+- Local DB tests used the Supabase STUB (roles/`auth.uid()`/`auth.jwt()`), not a real `auth` schema.
+- Not tested: MFA, password change/reset, sign-in rate limits of a real project, JWT expiry settings below ~90 s (supabase-js treats such tokens as always-expiring and would refresh on every check; keep the default 1 h).
+- The harness is not wired into CI or `package.json`.
+
+## Phase 6 — Owner actions
+1. Complete SUPABASE_SETUP.md §4–§5 on the real project: **disable public sign-ups**, create the single admin, insert the `admin_users` row.
+2. Set `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in Netlify (anon key only — never `service_role`). `public/_redirects` already serves the SPA for `/admin/*`.
+3. Run the real check in SUPABASE_SETUP.md §6b (admin signs in and lands on the dashboard; a second, non-admin user is refused; wrong password refused; logout works) and record the result here.
+4. Recommended: enable MFA for the admin account in Supabase; review the ar/fr admin copy.
 
 ## Phase 5 — What Exists
 - Files: `src/public/contact.ts` (pure: validation, honeypot test, service options, WhatsApp/email parsing), `src/public/components/{ContactForm,ContactChannels}.tsx`, `src/public/pages/ContactPage.tsx`, `src/public/hooks/useInquirySubmit.ts`, `sendInquiry` in `src/public/data.ts` (lazy), `ServiceView.slug` in `services.ts`, `ServiceItem.tsx` (links with `?service=`), `Footer.tsx` (channels), `PortfolioPage.tsx` (CtaBand), icons, `--color-error`, CSS "Phase 5", locales (`contact.*`, `seo.contact`, `common.opensInNewTab`), `tests/phase5/*`.
@@ -114,6 +146,9 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 - Git push from this environment is not possible (no credentials); changes are committed locally on `main`.
 
 ## Known Issues / Decisions
+- (Phase 6) Security decisions: authorization = Auth-server-verified session + `is_admin()` RPC (literal `true` only); the UI guard is advisory, RLS is the boundary; failures to verify never grant access; admin and non-admin errors on sign-in look the same where they could leak account existence; logout revokes all sessions; no service-role key, no registration, no new migration. Session tokens sit in `localStorage` (supabase-js default): acceptable for one admin while the site has no user-supplied HTML, but Phase 9 should add a CSP and `X-Robots-Tag: noindex` for `/admin/*` (only a `<meta>` noindex exists now).
+- (Phase 6) Admin routes `/admin/portfolio` and `/admin/content` are placeholders only. Future admin routes whose last segment equals a public route (e.g. `portfolio/:slug`) are safe because `/admin…` is matched first in `AppRoutes.tsx` — keep it that way.
+- (Phase 6) No roadmap phase covers reading `inquiries` in the admin (policies exist since Phase 2); decide where it belongs before Phase 7/8.
 - Hand-maintained DB types (keep in sync with migrations).
 - `public_projects`/`public_project_images` are intentional definer views (Security Advisor warns).
 - Public-bucket copies stay URL-reachable until cleanup; Phase 7 MUST delete copies and null `public_path` on unpublish/delete.
@@ -125,7 +160,10 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 ## Hard Constraints (unchanged)
 Arabic default; real portfolio content only; never invent contact data/clients/projects; no service-role key in frontend/repo; RLS on all tables; minimal dependencies; free-tier compatible; never claim a test passed unless executed; do only your phase; update HANDOFF.md + CHANGELOG.md.
 
-## EXACT NEXT STEP (after Phase 5)
+## EXACT NEXT STEP (after Phase 6)
+Owner: do the Phase 6 owner actions above (real-project sign-in check), then the pending Phase 4 / Phase 5 real-project checks. Then start **Phase 7 — Admin: Portfolio CMS** (needs P2 + P6): replace `ComingSoonPage section="portfolio"`, reuse `AdminLayout`/`useAdminAuth`/`useAdminT`, add new admin strings to `src/admin/i18n/*`, never weaken RLS, and delete public-bucket copies on unpublish/delete.
+
+## (Previous) NEXT STEP (after Phase 5)
 Owner: complete the Phase 5 owner actions above, then verify Phase 4 on the real Supabase project (checklist under "Phase 4 — NOT Verified"), then review ar/fr wording of the new labels. Then start **Phase 6 — Admin Auth & Shell** (needs P2 only; do not start unless assigned). Everything below is the pre-Phase-4 step list, kept for the owner items still open.
 
 ## (Previous) STEP

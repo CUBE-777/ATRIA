@@ -19,6 +19,8 @@ public/           static assets, _redirects
 ```
 Public and admin are separate route trees; admin code is code-split so visitors never download it.
 
+**Admin (Phase 6):** `AppRoutes.tsx` tests `/admin…` first and lazy-loads `src/admin/AdminApp.tsx` (own JS+CSS chunk; the Supabase client sits in a shared `client` chunk). `AdminApp` = `AdminLangProvider` (stored `atria.admin.lang`, reuses `I18nProvider`) → `AuthProvider` (session + `verifyAdmin`: Auth-server `getUser` AND `is_admin()` must be true; verification bound to the access token) → routes: `login`, then `RequireAdmin` → `AdminLayout` → dashboard / placeholders / 404. Admin strings live in `src/admin/i18n/*`. The guard is UI only; RLS is the security boundary.
+
 ## 3. Routing & i18n
 - `/` → redirect to `/ar` (Arabic default). A language stored in localStorage (`atria.lang`) is written ONLY when the user clicks the language switcher; `/` redirects to it if present, otherwise `/ar`. Browser language is never used. Invalid `:lang` → `/ar`. `/admin/*` is reserved (no auth until Phase 6).
 - Routes: `/:lang/`, `/:lang/services`, `/:lang/solutions`, `/:lang/portfolio`, `/:lang/portfolio/:slug`, `/:lang/about`, `/:lang/contact`; admin: `/admin/*` (no lang prefix; language from admin preference).

@@ -30,9 +30,10 @@ Acceptance: only published shown; unknown slug → 404 page; filter works in all
 Depends: P1 (P2 for settings). Scope: contact form (validation, honeypot, states) storing to Supabase `inquiries` (decided), WhatsApp + email CTAs from settings, service inquiry pathway (service preselect), CTAs site-wide.
 Acceptance: submission tested end-to-end; hidden CTAs when settings empty; no invented contact data.
 
-## Phase 6 — Admin Auth & Shell
+## Phase 6 — Admin Auth & Shell — STATUS: IMPLEMENTED (2026-12-22); tested in a real browser against a MOCKED Supabase Auth and against real local PostgreSQL/PostgREST; NOT verified against a real Supabase project (owner-pending, see HANDOFF)
 Depends: P2. Scope: login, session handling, protected routes, admin layout (3 languages), logout, noindex.
-Acceptance: unauthenticated access redirected; non-admin authenticated user denied by RLS (tested); sign-ups disabled documented.
+Acceptance: unauthenticated access redirected (DONE, tested); non-admin authenticated user denied (DONE: UI denies on `is_admin()`=false; data denied by RLS, tested on real local PostgreSQL); sign-ups disabled documented (DONE, SUPABASE_SETUP §4 — the owner must still switch it off in their project).
+Delivered: email/password login at `/admin/login`, session persistence/restore/refresh, secure logout (global revoke), guard on every `/admin/*` route, responsive shell (sidebar/drawer, header with admin email + logout, dashboard home with NO data, placeholder pages for Portfolio (Phase 7) and Site content (Phase 8)), ar/fr/en with RTL/LTR. Not delivered on purpose: registration, password reset, MFA UI, role management, any CMS.
 
 ## Phase 7 — Admin: Portfolio CMS
 Depends: P6, P4. Scope: project CRUD, publish/unpublish, multilingual forms, category management, image upload (validation, compression, reorder, cover), delete with storage cleanup, confirmation dialogs.

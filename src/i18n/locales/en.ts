@@ -248,7 +248,6 @@ export const en = {
     body: 'The page you are looking for does not exist.',
     home: 'Back to home',
   },
-  admin: { title: 'Administration', body: 'This area is reserved for a later phase.' },
   serviceNames: {
     design: 'Design & Branding',
     printing: 'Printing Solutions',

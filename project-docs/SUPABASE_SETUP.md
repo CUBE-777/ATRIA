@@ -48,6 +48,16 @@ Set `URL`, `ANON` (anon key). Expected results:
 | Sign in as admin (`POST $URL/auth/v1/token?grant_type=password`), then `GET /rest/v1/projects` with the returned `access_token` | 200 |
 All requests need headers `apikey: $ANON` and `Authorization: Bearer $ANON`. Also run Dashboard → **Advisors → Security**: it will flag `public_projects` and `public_project_images` as "security definer views". **This is intentional** (they hide private columns/rows from anonymous users); everything else should be clean.
 
+## 6b. Admin sign-in check (Phase 6) — NOT EXECUTED by the author
+After §4–§5 and with the frontend env vars set (local `npm run dev` or Netlify):
+1. Open `/admin` while signed out → you are sent to `/admin/login`.
+2. Sign in with a wrong password → generic "incorrect email or password"; no session is created.
+3. Sign in as the admin → dashboard with your email in the header. Reload the page → still signed in. Open DevTools → Network: the app calls `GET /auth/v1/user` and `POST /rest/v1/rpc/is_admin` (response `true`).
+4. In Authentication → Users create a second user (not in `admin_users`), sign in as that user → "not authorized", you are returned to the login page and no dashboard appears.
+5. Sign out → login page; `/admin` is guarded again; Back does not reveal the dashboard.
+6. With the admin's access token, `GET /rest/v1/admin_users` returns exactly one row; as the second user it returns `[]`; `POST /rest/v1/admin_users` is refused (`42501`).
+Record the real results in HANDOFF.md. The browser stores the session in `localStorage` (`sb-<project-ref>-auth-token`); the project's JWT expiry should stay at the default (1 h).
+
 ## 7. Media workflow contract (implemented in Phase 7)
 - Upload originals to `project-media-private` at `<project_id>/<file>`; record `project_images.storage_path`.
 - On publish: copy each image to `project-media-public` at the same path, then set `project_images.public_path`. The database only allows writing to the public bucket for **published** projects.

@@ -244,7 +244,6 @@ export const ar: Translations = {
     body: 'الصفحة التي تبحث عنها غير موجودة.',
     home: 'العودة إلى الرئيسية',
   },
-  admin: { title: 'الإدارة', body: 'هذه المنطقة محجوزة لمرحلة لاحقة.' },
   serviceNames: {
     design: 'التصميم والهوية البصرية',
     printing: 'حلول الطباعة',
