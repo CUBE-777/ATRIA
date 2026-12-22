@@ -10,6 +10,9 @@ ATRIA Digital & Creative Studio: premium multilingual (ar default RTL, fr, en) s
 - **Phase 6 (Admin Auth & Shell) IMPLEMENTED (2026-12-22)** — tested in real headless Chromium against a MOCKED Supabase Auth, and `is_admin()`/RLS tested on a real LOCAL PostgreSQL + PostgREST; NOT verified against a real Supabase project (see "Phase 6 — NOT Verified").
 - Next: Phase 7 — Admin: Portfolio CMS (do not start unless assigned). Owner first: the real-project checks for Phases 4, 5 and 6.
 
+## Phase 7 — Brand Identity (groundwork only, 2026-12-22)
+Owner assigned Phase 7 to Brand Identity; Portfolio CMS (previously 7) is deferred. Awaiting logo approval. Delete leftover `src/admin/AdminReserved.tsx` (listed in DELETED_FILES.txt; breaks typecheck). Then: apply logo/favicon, import design-system styles, restyle public and admin.
+
 ## Phase 2 — What Exists
 - `supabase/migrations/` — 7 ordered SQL files (see ARCHITECTURE.md §13). Tables: admin_users, site_settings, services, categories, projects, project_images, inquiries. RLS on all. `is_admin()` SECURITY DEFINER + fixed search_path. Single-admin unique index. Views `public_projects`, `public_project_images`. Buckets `project-media-public` / `project-media-private` + policies. Seed: 5 unpublished services (titles), 2 empty contact settings (`contact_whatsapp`, `contact_email` = JSON null). NO fake projects/clients/categories.
 - `src/lib/supabase/client.ts` — `getSupabase()` (lazy; throws `SupabaseConfigError` if env missing/placeholder; rejects service-role/secret keys), `readSupabaseConfig`, `isSupabaseConfigured`. `database.types.ts` — hand-maintained types.

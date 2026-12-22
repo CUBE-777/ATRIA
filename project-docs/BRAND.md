@@ -51,3 +51,10 @@ Excessive gradients, 3D effects, heavy glow/shadows, template look, decorative a
 
 ## RTL/LTR Usage
 Use CSS logical properties (`margin-inline-start`, `padding-inline`, `inset-inline`), mirror directional icons (arrows, chevrons), do not mirror logo/photos/numerals. Test every component in both directions.
+
+## Phase 7 — Brand groundwork (awaiting approval)
+- Concepts in `brand-previews/`: A Facet, B Ascent, C Apex. None approved; the app still uses the text wordmark.
+- Reference board adds slate `#1F2937`. Fonts: Montserrat (fr/en), IBM Plex Sans Arabic (ar).
+- Opt-in primitives: `src/styles/design-system.css` (`ds-*`, `data-theme='atria-dark'`).
+- Contrast: blue on #0B0F14 is about 3.7:1 (large text/graphics only); gray #94A3B8 is not for text on white.
+- Open: logo choice; dark vs current light public site; Arabic tagline wording.

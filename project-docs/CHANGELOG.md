@@ -3,6 +3,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each entry: date, phase, type (Added/Changed/Fixed/Removed/Security), files, and verification actually performed.
 
 ## [Unreleased]
+### Added — Phase 7 brand groundwork
+- Additive tokens, `src/styles/design-system.css` (not imported), `brand-previews/`.
+- Verified: lint; unit 5/6; browser suites 4 (ar), 5 (ar,en), 6 (ar). Typecheck/build fail on pre-existing `src/admin/AdminReserved.tsx`; they pass with it moved aside. SQL/API suites not run (no database change).
 
 ## [0.6.0] — 2026-12-22 — Phase 6 (Admin Authentication & Dashboard Shell)
 ### Added

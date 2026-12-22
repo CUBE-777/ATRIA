@@ -35,7 +35,10 @@ Depends: P2. Scope: login, session handling, protected routes, admin layout (3 l
 Acceptance: unauthenticated access redirected (DONE, tested); non-admin authenticated user denied (DONE: UI denies on `is_admin()`=false; data denied by RLS, tested on real local PostgreSQL); sign-ups disabled documented (DONE, SUPABASE_SETUP §4 — the owner must still switch it off in their project).
 Delivered: email/password login at `/admin/login`, session persistence/restore/refresh, secure logout (global revoke), guard on every `/admin/*` route, responsive shell (sidebar/drawer, header with admin email + logout, dashboard home with NO data, placeholder pages for Portfolio (Phase 7) and Site content (Phase 8)), ar/fr/en with RTL/LTR. Not delivered on purpose: registration, password reset, MFA UI, role management, any CMS.
 
-## Phase 7 — Admin: Portfolio CMS
+## Phase 7 — Brand Identity & Design System — STATUS: IN PROGRESS (groundwork + concepts; logo approval pending)
+Portfolio CMS below is deferred until this is done; renumbering is an owner decision.
+
+## Phase 7 (deferred) — Admin: Portfolio CMS
 Depends: P6, P4. Scope: project CRUD, publish/unpublish, multilingual forms, category management, image upload (validation, compression, reorder, cover), delete with storage cleanup, confirmation dialogs.
 Acceptance: full lifecycle verified; draft→publish reflected publicly; storage permissions verified; publish copies images to the public bucket and sets `public_path`; unpublish/delete REMOVES public copies and nulls `public_path` (see SUPABASE_SETUP.md §7).
 
