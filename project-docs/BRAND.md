@@ -6,7 +6,7 @@
 - Visual style: flat design, clean geometry, strong typography, generous whitespace.
 
 ## Logo Direction
-Simple geometric **A monogram** (triangular/apex form, constant stroke, no gradients/shadows). Deliverables (later phase): SVG monogram, SVG wordmark lockup, mono-white and mono-black variants, favicon. Logo is not designed in Phase 0; placeholder text wordmark "ATRIA" in Montserrat is used until supplied.
+Simple geometric **A monogram** (triangular/apex form, constant stroke, no gradients/shadows). Deliverables (later phase): SVG monogram, SVG wordmark lockup, mono-white and mono-black variants, favicon. See Phase 7 below for the current draft.
 Rules: clear space ≥ height of the monogram's crossbar zone (≈ 0.5× mark height); min size 24px (mark); never stretch, recolor outside palette, add effects.
 
 ## Color Palette
@@ -52,9 +52,9 @@ Excessive gradients, 3D effects, heavy glow/shadows, template look, decorative a
 ## RTL/LTR Usage
 Use CSS logical properties (`margin-inline-start`, `padding-inline`, `inset-inline`), mirror directional icons (arrows, chevrons), do not mirror logo/photos/numerals. Test every component in both directions.
 
-## Phase 7 — Brand groundwork (awaiting approval)
-- Concepts in `brand-previews/`: A Facet, B Ascent, C Apex. None approved; the app still uses the text wordmark.
-- Reference board adds slate `#1F2937`. Fonts: Montserrat (fr/en), IBM Plex Sans Arabic (ar).
-- Opt-in primitives: `src/styles/design-system.css` (`ds-*`, `data-theme='atria-dark'`).
-- Contrast: blue on #0B0F14 is about 3.7:1 (large text/graphics only); gray #94A3B8 is not for text on white.
-- Open: logo choice; dark vs current light public site; Arabic tagline wording.
+## Phase 7 — Visual identity (DRAFT, pending owner approval)
+- Logo: concept A (Facet), flat, never mirrored. Assets: `public/brand/` (primary = stacked, horizontal, mark; on-light and mono variants), `public/favicon.svg`. Component paths: `src/shared/brand/logoPaths.ts`. To replace the logo, change both and the favicon.
+- Theme: dark, following the reference board (supersedes light-background rules above). Background #0B0F14, surface #111823, border #263244, text #FFFFFF, muted #A7B4C8, small blue text #7AA7FF, error #F87171, buttons #2563EB.
+- Type: Montserrat (fr/en), IBM Plex Sans Arabic (ar). Scale, spacing, radii, shadows: `src/styles/tokens.css`.
+- Components and states: `src/styles/components.css`, `theme.css`, `src/admin/admin.css`. Reduced motion disables transitions and animations.
+- Open: logo approval; dark theme approval; Arabic tagline wording.

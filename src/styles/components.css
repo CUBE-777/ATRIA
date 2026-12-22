@@ -33,13 +33,13 @@
   background: var(--color-blue-hover);
 }
 .btn--secondary {
-  border-color: var(--color-black);
-  color: var(--color-black);
+  border-color: var(--color-text);
+  color: var(--color-text);
   background: transparent;
 }
 .btn--secondary:hover {
-  background: var(--color-black);
-  color: var(--color-white);
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 .btn--secondary.btn--on-dark {
   border-color: var(--color-white);
@@ -50,7 +50,7 @@
   color: var(--color-black);
 }
 .btn--ghost {
-  color: var(--color-blue);
+  color: var(--color-accent-text);
   padding-inline: 0;
 }
 .btn--ghost:hover {
@@ -65,7 +65,7 @@
   font-size: var(--text-xl);
   letter-spacing: 0.18em;
   text-decoration: none;
-  color: var(--color-black);
+  color: var(--color-text);
 }
 .logo--inverse {
   color: var(--color-white);
@@ -76,7 +76,7 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
-  background: var(--color-white);
+  background: var(--color-bg);
   border-block-end: 1px solid var(--color-border);
 }
 .site-header__bar {
@@ -107,10 +107,10 @@
   font-weight: 500;
 }
 .nav-list a:hover {
-  color: var(--color-blue);
+  color: var(--color-accent-text);
 }
 .nav-list a[aria-current='page'] {
-  color: var(--color-blue);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 .nav-toggle {
@@ -122,14 +122,14 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-black);
+  color: var(--color-text);
   cursor: pointer;
 }
 
 .mobile-panel {
   border-block-start: 1px solid var(--color-border);
   padding-block: var(--space-4) var(--space-6);
-  background: var(--color-white);
+  background: var(--color-bg);
 }
 .mobile-panel[hidden] {
   display: none;
@@ -331,7 +331,7 @@
   padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-white);
+  background: var(--color-bg);
 }
 .tile h3 {
   margin-block-end: var(--space-2);
@@ -408,7 +408,7 @@
   font-weight: 500;
 }
 .tile .chip {
-  background: var(--color-white);
+  background: var(--color-bg);
 }
 
 .badge {
@@ -479,7 +479,7 @@
   list-style: disc;
 }
 .bullet-list li::marker {
-  color: var(--color-blue);
+  color: var(--color-accent-text);
 }
 
 /* Loading and error states */
@@ -502,7 +502,7 @@
   margin-block-end: var(--space-6);
   padding: var(--space-4) var(--space-6);
   border: 1px solid var(--color-border);
-  border-inline-start: 4px solid var(--color-black);
+  border-inline-start: 4px solid var(--color-text);
   border-radius: var(--radius-sm);
 }
 .status-notice p {
@@ -552,8 +552,8 @@
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
-  color: var(--color-black);
+  background: var(--color-bg);
+  color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -562,10 +562,10 @@
     border-color var(--duration-fast);
 }
 .filter-btn:hover {
-  border-color: var(--color-black);
+  border-color: var(--color-text);
 }
 .filter-btn[aria-pressed='true'] {
-  border-color: var(--color-black);
+  border-color: var(--color-text);
   background: var(--color-black);
   color: var(--color-white);
 }
@@ -610,7 +610,7 @@
 }
 .project-card__category {
   margin-block-end: var(--space-1);
-  color: var(--color-blue);
+  color: var(--color-accent-text);
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -640,7 +640,7 @@
 }
 .project-header__category {
   margin-block-end: var(--space-2);
-  color: var(--color-blue);
+  color: var(--color-accent-text);
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -762,7 +762,7 @@
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-text-muted); /* 3:1+ boundary contrast for form controls */
   border-radius: var(--radius-md);
-  background: var(--color-white);
+  background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
 }
@@ -811,7 +811,7 @@
   background: var(--color-surface);
 }
 .form-success > svg {
-  color: var(--color-blue);
+  color: var(--color-accent-text);
   inline-size: 1.75rem;
   block-size: 1.75rem;
 }

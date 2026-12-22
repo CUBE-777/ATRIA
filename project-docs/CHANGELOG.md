@@ -3,6 +3,9 @@
 Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each entry: date, phase, type (Added/Changed/Fixed/Removed/Security), files, and verification actually performed.
 
 ## [Unreleased]
+### Changed — Phase 7 visual identity (2026-12-22)
+- Draft logo A, brand SVGs, favicon, dark theme for public site and admin. Removed unused `design-system.css` and leftover `src/admin/AdminReserved.tsx`.
+- Verified: typecheck, lint, build; unit 5 and 6; browser suites 4, 5, 6 in ar and en (MOCKED Supabase); no horizontal overflow on public routes in ar/fr/en at 375/768/1280. SQL/API suites not run.
 ### Added — Phase 7 brand groundwork
 - Additive tokens, `src/styles/design-system.css` (not imported), `brand-previews/`.
 - Verified: lint; unit 5/6; browser suites 4 (ar), 5 (ar,en), 6 (ar). Typecheck/build fail on pre-existing `src/admin/AdminReserved.tsx`; they pass with it moved aside. SQL/API suites not run (no database change).
