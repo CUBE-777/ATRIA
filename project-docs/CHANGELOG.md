@@ -145,3 +145,10 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 ### Verification
 - command → result (only if executed)
 ```
+
+## Phase 7.1: visual redesign, first pass (pending owner approval)
+
+- New layer `src/styles/studio.css`; home page recomposed (brand-board hero, service index, stepped Design/Build/Elevate, sector list).
+- Other public pages, header and footer restyled through CSS only. Colors, fonts and logo unchanged.
+- Open: no visual/browser check at 375/768/1280/1440 or RTL; bespoke layouts for Solutions, About, Portfolio and Contact; admin restyle.
+- Pre-existing: delete `src/admin/AdminReserved.tsx` (listed in DELETED_FILES.txt); it breaks typecheck.

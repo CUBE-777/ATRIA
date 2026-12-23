@@ -9,7 +9,6 @@ import { ArrowForwardIcon } from '../../shared/ui/icons'
 import { ErrorNotice, LoadingBlock } from '../../shared/ui/StatusNotice'
 import { CtaBand } from '../components/CtaBand'
 import { FeaturedProjects } from '../components/FeaturedProjects'
-import { FeatureGrid } from '../components/FeatureGrid'
 import { PILLAR_KEYS, SECTOR_KEYS } from '../content'
 import { useServices } from '../hooks/useRemoteData'
 import { buildServices } from '../services'
@@ -23,7 +22,8 @@ export function HomePage() {
   return (
     <>
       <section className="hero">
-        <Container>
+        <Container className="hero__grid">
+          <div>
           <h1>{t.brand.tagline}</h1>
           <p className="lead">{t.home.lead}</p>
           <div className="hero__actions">
@@ -35,10 +35,17 @@ export function HomePage() {
               {t.home.ctaContact}
             </ButtonLink>
           </div>
+          </div>
+          <div className="hero__art" aria-hidden="true">
+            <img className="hero__mark" src="/brand/atria-mark-mono-white.svg" alt="" />
+            <div className="hero__sheet">
+              <img src="/brand/atria-horizontal-on-light.svg" alt="" />
+            </div>
+          </div>
         </Container>
       </section>
 
-      <section className="section" aria-labelledby="home-services-heading">
+      <section className="section studio-index" aria-labelledby="home-services-heading">
         <Container>
           <h2 id="home-services-heading">{t.home.servicesHeading}</h2>
           <p className="lead section__intro">{t.home.servicesIntro}</p>
@@ -48,9 +55,9 @@ export function HomePage() {
           ) : (
             <>
               {state.status === 'error' ? <ErrorNotice onRetry={retry} /> : null}
-              <ul className="tile-grid">
+              <ul className="index-list">
                 {services.map((service) => (
-                  <li key={service.id} className="tile tile--link">
+                  <li key={service.id} className="index-row">
                     <h3>
                       <Link className="tile__link" to={localePath(lang, ROUTES.services)}>
                         {service.title}
@@ -72,17 +79,24 @@ export function HomePage() {
       <section className="section section--surface" aria-labelledby="home-pillars-heading">
         <Container>
           <h2 id="home-pillars-heading">{t.home.pillarsHeading}</h2>
-          <FeatureGrid items={PILLAR_KEYS.map((key) => ({ id: key, ...t.home.pillars[key] }))} />
+          <ol className="steps">
+            {PILLAR_KEYS.map((key) => (
+              <li key={key}>
+                <h3>{t.home.pillars[key].title}</h3>
+                <p>{t.home.pillars[key].body}</p>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
 
-      <section className="section" aria-labelledby="home-sectors-heading">
+      <section className="section studio-sectors" aria-labelledby="home-sectors-heading">
         <Container>
           <h2 id="home-sectors-heading">{t.solutions.sectorsHeading}</h2>
           <p className="lead section__intro">{t.home.sectorsIntro}</p>
-          <ul className="chip-list chip-list--spaced">
+          <ul className="sector-list">
             {SECTOR_KEYS.map((key) => (
-              <li key={key} className="chip">
+              <li key={key}>
                 {t.sectors[key]}
               </li>
             ))}

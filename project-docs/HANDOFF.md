@@ -172,3 +172,10 @@ Owner: complete the Phase 5 owner actions above, then verify Phase 4 on the real
 ## (Previous) STEP
 1. Owner: (a) complete SUPABASE_SETUP.md on a real project and record the real results here; (b) review/replace the DRAFT ar/fr/en copy from Phase 3 (search `data-placeholder` / the `*.details` and `about` keys) and supply the studio story (About) — either in `src/i18n/locales/*.ts` or later via the `about_text` setting / `services` rows; (c) open the four pages in a real browser at three widths and report visual issues.
 2. Then start **Phase 4 — Portfolio (public)** per ROADMAP.md (needs P2 + P3, both done): list, category filter, details page, gallery, lazy images, empty state, unknown slug → 404. Reuse `useRemoteData`/`ErrorNotice`/`LoadingBlock`; keep the Supabase client behind the lazy `data` chunk. Add the Home "featured published projects" block in that phase (intentionally omitted in Phase 3). Do not begin Phase 5+ unless assigned.
+
+## Phase 7.1: visual redesign, first pass (pending owner approval)
+
+- New layer `src/styles/studio.css`; home page recomposed (brand-board hero, service index, stepped Design/Build/Elevate, sector list).
+- Other public pages, header and footer restyled through CSS only. Colors, fonts and logo unchanged.
+- Open: no visual/browser check at 375/768/1280/1440 or RTL; bespoke layouts for Solutions, About, Portfolio and Contact; admin restyle.
+- Pre-existing: delete `src/admin/AdminReserved.tsx` (listed in DELETED_FILES.txt); it breaks typecheck.

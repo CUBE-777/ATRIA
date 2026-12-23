@@ -66,3 +66,10 @@ Acceptance: production build deployed, smoke test checklist executed and recorde
 9. Multi-account handoff: context loss → HANDOFF.md must stay accurate.
 10. Tagline translations (ar/fr) are proposals — owner review. 11. Phase 1 visuals were not checked in a real browser (see HANDOFF).
 12. Public-bucket copies stay URL-reachable until Phase 7 cleanup on unpublish. 13. Global inquiry flood guard (30/min) can be abused to block the form. Phase 5 added a honeypot only (no client-side blocking, no new DB change): it does NOT stop a bot that posts straight to the REST API, so the flood-guard trade-off remains; a captcha/Edge Function stays a possible later hardening. 14. Supabase Security Advisor will flag the two intentional definer views.
+
+## Phase 7.1: visual redesign, first pass (pending owner approval)
+
+- New layer `src/styles/studio.css`; home page recomposed (brand-board hero, service index, stepped Design/Build/Elevate, sector list).
+- Other public pages, header and footer restyled through CSS only. Colors, fonts and logo unchanged.
+- Open: no visual/browser check at 375/768/1280/1440 or RTL; bespoke layouts for Solutions, About, Portfolio and Contact; admin restyle.
+- Pre-existing: delete `src/admin/AdminReserved.tsx` (listed in DELETED_FILES.txt); it breaks typecheck.
