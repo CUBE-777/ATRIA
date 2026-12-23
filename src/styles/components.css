@@ -180,26 +180,6 @@
 }
 
 /* ---------- Hero & sections ---------- */
-.hero {
-  background: var(--color-black);
-  color: var(--color-white);
-  padding-block: var(--space-16) var(--space-24);
-}
-.hero h1 {
-  max-inline-size: 18ch;
-  font-size: clamp(2.25rem, 7vw, var(--text-4xl));
-}
-.hero .lead {
-  max-inline-size: 40rem;
-  color: var(--color-gray);
-}
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-block-start: var(--space-8);
-}
-.hero :focus-visible,
 .site-footer :focus-visible {
   outline-color: var(--color-white);
 }

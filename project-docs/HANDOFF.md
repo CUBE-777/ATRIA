@@ -179,3 +179,5 @@ Owner: complete the Phase 5 owner actions above, then verify Phase 4 on the real
 - Other public pages, header and footer restyled through CSS only. Colors, fonts and logo unchanged.
 - Open: no visual/browser check at 375/768/1280/1440 or RTL; bespoke layouts for Solutions, About, Portfolio and Contact; admin restyle.
 - Pre-existing: delete `src/admin/AdminReserved.tsx` (listed in DELETED_FILES.txt); it breaks typecheck.
+
+2026-12-23: Homepage rebuilt, build passes, still pending owner approval.

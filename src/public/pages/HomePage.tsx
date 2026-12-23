@@ -10,6 +10,8 @@ import { ErrorNotice, LoadingBlock } from '../../shared/ui/StatusNotice'
 import { CtaBand } from '../components/CtaBand'
 import { FeaturedProjects } from '../components/FeaturedProjects'
 import { PILLAR_KEYS, SECTOR_KEYS } from '../content'
+import '../../styles/home.css'
+import { Showcase } from '../components/Showcase'
 import { useServices } from '../hooks/useRemoteData'
 import { buildServices } from '../services'
 
@@ -22,28 +24,28 @@ export function HomePage() {
   return (
     <>
       <section className="hero">
-        <Container className="hero__grid">
-          <div>
-          <h1>{t.brand.tagline}</h1>
-          <p className="lead">{t.home.lead}</p>
-          <div className="hero__actions">
-            <ButtonLink to={localePath(lang, ROUTES.services)} size="lg">
-              {t.home.ctaServices}
-              <ArrowForwardIcon />
-            </ButtonLink>
-            <ButtonLink to={localePath(lang, ROUTES.contact)} size="lg" variant="secondary" className="btn--on-dark">
-              {t.home.ctaContact}
-            </ButtonLink>
-          </div>
-          </div>
-          <div className="hero__art" aria-hidden="true">
-            <img className="hero__mark" src="/brand/atria-mark-mono-white.svg" alt="" />
-            <div className="hero__sheet">
-              <img src="/brand/atria-horizontal-on-light.svg" alt="" />
+        <Container>
+          <h1 className="hero__title">
+            {t.brand.tagline.split(/(?<=[.。؟])\s+/).map((word) => (
+              <span key={word}>{word} </span>
+            ))}
+          </h1>
+          <div className="hero__foot">
+            <p className="lead">{t.home.lead}</p>
+            <div className="hero__actions">
+              <ButtonLink to={localePath(lang, ROUTES.contact)} size="lg">
+                {t.home.ctaContact}
+                <ArrowForwardIcon />
+              </ButtonLink>
+              <ButtonLink to={localePath(lang, ROUTES.services)} size="lg" variant="secondary" className="btn--on-dark">
+                {t.home.ctaServices}
+              </ButtonLink>
             </div>
           </div>
         </Container>
       </section>
+
+      <Showcase />
 
       <section className="section studio-index" aria-labelledby="home-services-heading">
         <Container>

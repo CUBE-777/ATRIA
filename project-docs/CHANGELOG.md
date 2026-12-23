@@ -152,3 +152,8 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 - Other public pages, header and footer restyled through CSS only. Colors, fonts and logo unchanged.
 - Open: no visual/browser check at 375/768/1280/1440 or RTL; bespoke layouts for Solutions, About, Portfolio and Contact; admin restyle.
 - Pre-existing: delete `src/admin/AdminReserved.tsx` (listed in DELETED_FILES.txt); it breaks typecheck.
+
+## Phase 7.1: homepage rebuilt (pending owner approval)
+
+- New hero, brand-study showcase, service rows, stepped process (`home.css`, `Showcase.tsx`); old hero rules removed.
+- Removed dead `src/admin/AdminReserved.tsx`, which made `npm run build` fail.

@@ -4,9 +4,6 @@
 .logo svg { block-size: 2rem; inline-size: auto; }
 .site-header { background: var(--color-bg); border-block-end: var(--border-thin); }
 .nav-list a[aria-current='page'] { text-decoration: underline 2px var(--color-blue); text-underline-offset: 0.5rem; }
-.hero { position: relative; overflow: hidden; isolation: isolate; padding-block: var(--space-24); background: linear-gradient(160deg, var(--color-black) 55%, #10203f); }
-.hero::after { content: ''; position: absolute; z-index: -1; inset-block: 8% -6%; inset-inline-end: -4%; inline-size: min(30rem, 70%); background: var(--color-blue); opacity: 0.16; mask: url('/brand/atria-mark.svg') center / contain no-repeat; }
-.hero h1 { font-size: clamp(2.25rem, 6vw, var(--text-4xl)); max-inline-size: 18ch; }
 .section h2 { font-size: clamp(var(--text-xl), 3vw, var(--text-2xl)); }
 .page-header { border-block-end: var(--border-thin); background: var(--color-surface); }
 .tile, .card, .channel-btn { background: var(--color-surface); border: var(--border-thin); border-radius: var(--radius-lg); }
