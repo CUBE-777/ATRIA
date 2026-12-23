@@ -294,5 +294,9 @@ export const fr: Translations = {
     grocery: 'Épiceries',
     other: 'Autres activités',
   },
+  admin: {
+    title: 'Administration',
+    body: 'Cet espace est réservé à l’administration du studio.',
+  },
   footer: { navigation: 'Navigation du pied de page', rights: 'Tous droits réservés.' },
 }

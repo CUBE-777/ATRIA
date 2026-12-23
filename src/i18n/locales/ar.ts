@@ -259,5 +259,9 @@ export const ar: Translations = {
     grocery: 'البقالة والمتاجر الغذائية',
     other: 'أنشطة تجارية أخرى',
   },
+  admin: {
+    title: 'الإدارة',
+    body: 'هذه المساحة مخصصة لإدارة الاستوديو.',
+  },
   footer: { navigation: 'التنقل في التذييل', rights: 'جميع الحقوق محفوظة.' },
 }

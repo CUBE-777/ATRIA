@@ -263,6 +263,10 @@ export const en = {
     grocery: 'Grocery stores',
     other: 'Other businesses',
   },
+  admin: {
+    title: 'Admin',
+    body: 'This area is reserved for studio administration.',
+  },
   footer: { navigation: 'Footer navigation', rights: 'All rights reserved.' },
 }
 
