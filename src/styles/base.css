@@ -58,10 +58,10 @@ html:lang(ar) h3 {
 }
 
 h1 {
-  font-size: var(--text-3xl);
+  font-size: var(--text-h1);
 }
 h2 {
-  font-size: var(--text-xl);
+  font-size: var(--text-h2);
 }
 
 p {
@@ -137,4 +137,18 @@ svg {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+h3 {
+  font-size: var(--text-h3);
+}
+h1 {
+  letter-spacing: -0.02em;
+}
+html:lang(ar) h1,
+html:lang(ar) h2 {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

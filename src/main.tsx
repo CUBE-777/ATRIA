@@ -12,8 +12,6 @@ import '@fontsource/ibm-plex-sans-arabic/arabic-700.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
-import './styles/theme.css'
-import './styles/studio.css'
 import { AppRoutes } from './app/AppRoutes'
 
 createRoot(document.getElementById('root')!).render(

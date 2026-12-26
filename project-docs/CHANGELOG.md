@@ -157,3 +157,9 @@ Format: [Keep a Changelog](https://keepachangelog.com) style. Newest first. Each
 
 - New hero, brand-study showcase, service rows, stepped process (`home.css`, `Showcase.tsx`); old hero rules removed.
 - Removed dead `src/admin/AdminReserved.tsx`, which made `npm run build` fail.
+
+## Phase 7.2: design system cleanup (pending owner approval)
+
+- `theme.css` and `studio.css` merged into `components.css`; unused `design-system.css` removed.
+- New type scale and section spacing tokens in `tokens.css`; buttons no longer pill-shaped.
+- Note: earlier entries that mention the removed files are historical.

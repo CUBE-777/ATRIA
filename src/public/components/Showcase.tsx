@@ -21,8 +21,8 @@ export function Showcase() {
         </figure>
         <figure className="shot shot--poster">
           <div className="shot__stage">
-            <span className="poster" dir="ltr">
-              <b>Design.<br />Build.<br />Elevate.</b>
+            <span className="poster">
+              <b>{t.brand.tagline}</b>
               <img src="/brand/atria-mark-mono-white.svg" alt="" />
             </span>
           </div>
